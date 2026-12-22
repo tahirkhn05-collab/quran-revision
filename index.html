@@ -5,10 +5,11 @@
 <title>Quran Revision</title>
 <meta name="claude:search" content="A Quran memorisation (hifdh) game on the pages of the Madani mushaf, with Al-Fatihah, Al-Baqarah and juz' 18, 29 and 30 ready to revise. You choose the surahs you know on a spiral, a home page tracks progress and suggests what to revise, and it prepares the questions. The page starts blank with only the ayah markers and you pick the phrase that comes next from three large options, with mutashabihat, similar phrases, from surahs you know. Right answers light up green in place, with streaks and stars. White page, warm orange cards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{const l=JSON.parse(localStorage.getItem('hifdh-look'));if(l==='light'||l==='dark')document.documentElement.dataset.look=l}catch{}</script>
 <link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:light dark;--page:light-dark(#fffefb,#1b1411);--ink:light-dark(#21150d,#f7ecdf);--soft:light-dark(#79604f,#bfa592);--slot:light-dark(#ffe1c2,#4d2f1a);--card:light-dark(#f58f3c,#80400f);--on:light-dark(#2e1503,#fff3e6);--opt:light-dark(#fff,#291b13);--desk:light-dark(#ffd2a6,#110c0a);--line:light-dark(#f0dfd0,#3d2b20);--good:light-dark(#137a42,#74e3a0);--goodbg:light-dark(#c4f0d2,#1c4d31);--bad:light-dark(#b3261e,#ff9d92);--deep:light-dark(#a34700,#ffb277);--track:light-dark(#f6ebe0,#2b1e17);--warm:light-dark(#e87a22,#d9742a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-look=light]{color-scheme:light}:root[data-look=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.4 Nunito,"SF Pro Rounded",ui-rounded,"Segoe UI",system-ui,sans-serif;overflow:hidden}
@@ -142,7 +143,7 @@ i.solid{background:var(--good);border-color:var(--good)!important}i.shaky{backgr
 #wnote{font-size:15px;color:var(--soft)}
 .dim{opacity:.35}
 .plain{border:2px solid var(--line);font-weight:700;padding:0 16px}#change,.mchange,#wmore{width:100%;margin-top:16px}#wmore{background:none}#sure p{margin:0 0 10px}
-#sync{font-size:14px;color:var(--soft);margin:18px 0 0}
+#look{background:var(--track)}#look button{min-height:48px}#look [aria-pressed=true]{background:var(--card);color:var(--on)}#sync{font-size:14px;color:var(--soft);margin:18px 0 0}
 [hidden]{display:none!important}
 @media(max-height:680px){#pick header{padding:10px 14px}#pick h2{font-size:clamp(18px,5.6vw,22px)}#modes{margin-top:6px;padding:3px}#pick .quick{padding-bottom:4px}#wheel{padding:0 4px}}
 @media(min-width:1000px){#app{max-width:1040px;padding-right:420px}#card,#card.top{left:auto;right:0;width:400px;top:50%;bottom:auto;transform:translateY(-50%)}.opt>span{font-size:30px}}
@@ -198,6 +199,8 @@ i.solid{background:var(--good);border-color:var(--good)!important}i.shaky{backgr
       <h3>My progress</h3>
       <div id="list"></div>
       <button type="button" class="plain" id="change"></button>
+      <h3 id="lookh">Light or dark</h3>
+      <div class="seg" id="look" role="group" aria-labelledby="lookh"><button type="button" data-l="">Auto</button><button type="button" data-l="light">Light</button><button type="button" data-l="dark">Dark</button></div>
       <p id="sync"></p>
       <button type="button" id="reset">Reset profile</button>
       <div id="sure" hidden><p>This clears your surahs, scores and progress on all your devices. It can't be undone.</p><div class="two"><button type="button" class="link" id="wipe">Reset profile</button><button type="button" class="plain" id="nowipe">Keep it</button></div></div>
@@ -705,6 +708,9 @@ $('rall').onclick=()=>{chosen=new Set(chosen.size===unitsOf(mineOf(cur)).length?
 $('rgo').onclick=()=>{const s=picks();if(s)run(s)};
 $('mall').onclick=()=>{const on=draft.size!==GROUP[cur].ids.flatMap(ayahs).length;GROUP[cur].ids.forEach(u=>put(u,on));loadParts();drawMine()}; for(const [m,l] of [['p','By page'],['a','By ayah']]){const b=btn(l,()=>{how=m;loadParts();drawMine()});b.dataset.m=m;$('how').append(b)} $('madd').onclick=()=>{parts.push(['','']);drawParts();mineText();$('mfrom'+(parts.length-1)).focus()}; $('msurah').onchange=()=>{ms=+$('msurah').value;loadParts();drawParts();mineText()};
 $('mdone').onclick=()=>{mark(GROUP[cur].ids,(u,a)=>draft.has(at(u,a)));if(GROUP[cur].s.length<2)by=how; asked.add(cur);jot();tally(true);after==='pages'?home():show(mineOf(cur).length?'range':'what');after='pages'};
+// light or dark: kept on this device only, and a profile reset leaves it alone. Auto follows the device
+const look=l=>{const d=document.documentElement;l?d.dataset.look=l:delete d.dataset.look;document.querySelectorAll('#look button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l))};
+look(document.documentElement.dataset.look||''); $('look').onclick=e=>{const b=e.target.closest('button');if(b){write('hifdh-look',b.dataset.l);look(b.dataset.l)}};
 const ask=on=>{$('sure').hidden=!on;$('reset').hidden=on;if(on)$('sure').scrollIntoView({block:'end'})};
 $('reset').onclick=()=>ask(true); $('nowipe').onclick=()=>ask(false);
 $('wipe').onclick=()=>{const t=Date.now();wipe(t);write(KT,t);write(LOG,log);ask(false);show('pick');sync(0)}; $('done').onclick=()=>{ write(SEEN,1); tidy(); jot(); home(); };
