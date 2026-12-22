@@ -73,6 +73,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-o
 .keys{background:var(--opt);color:var(--ink);border-radius:14px;padding:10px 14px;margin-bottom:8px}
 .screen{position:absolute;inset:0;background:var(--page);display:flex;flex-direction:column;z-index:3}
 .screen header{background:var(--card);color:var(--on);padding:20px 18px 14px;border-radius:0 0 24px 24px}
+/* iPhone Safari blurs what lies just under the clock unless something solid is fixed there; the labels also start below that strip */
+@supports(-webkit-touch-callout:none){#mushaf::before,.screen::before,.screen>header::before{content:"";position:fixed;top:0;left:0;right:0;height:8px;background:var(--page);z-index:1}.screen>header::before{background:var(--card)}
+@media(min-height:600px) and (orientation:portrait){#mushaf{padding-top:24px}#app .screen>header{padding-top:28px}}}
 .screen h2{font-size:32px;line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
 .screen header p{margin:0 0 12px}
 #find{width:100%;font:inherit;font-size:17px;min-height:46px;border:0;border-radius:14px;padding:0 14px;background:var(--opt);color:var(--ink)}
@@ -101,7 +104,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-o
 #mine h2,#range h2{font-size:clamp(22px,6.7vw,28px)}#mlist{flex:1;overflow-y:auto;list-style:none;margin:0;padding:4px 16px}
 .ticks label{display:flex;align-items:center;gap:14px;min-height:60px;border-bottom:1px solid var(--line);cursor:pointer}.ticks input{width:26px;height:26px;accent-color:var(--good);flex:none;margin:0}
 .ticks div{flex:none;line-height:1.25}.ticks .many{flex:0 1 auto;max-width:62%}.ticks b{display:block}.ticks small{font-size:14px;color:var(--soft)}.ticks q{flex:1;quotes:none;font:21px/1.6 hafs;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pick .quick{flex-wrap:nowrap;gap:6px;padding:4px 12px 8px}#pick .quick button{flex:1 0 auto;padding:0 8px}
-#now{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36cqmin;text-align:center;pointer-events:none;line-height:1.2}
+#now{position:absolute;left:50%;top:calc(50% + 6px);transform:translate(-50%,-50%);width:36cqmin;text-align:center;pointer-events:none;line-height:1.2}
 #now b{display:block;font-size:4.9cqmin;font-weight:800;line-height:1.1}#now span{display:block;font-size:max(12px,3.5cqmin);color:var(--soft);margin-top:4px;text-wrap:balance;white-space:pre-line}
 #nstate{font-style:normal;font-weight:700;font-size:max(12px,3.6cqmin);color:var(--soft)}#nstate.on,#nstate.part{color:var(--deep)}
 .seg{display:flex;gap:4px;background:#0002;border-radius:14px;padding:4px;margin-top:8px}.seg button{flex:1;border-radius:11px;font-weight:700;padding:0 6px}.seg [aria-pressed=true]{background:var(--opt);color:var(--ink)}
@@ -109,7 +112,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-o
 .quick button{border:2px solid var(--line);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap}
 .quick button:disabled{opacity:.4;cursor:default}
 #wheel{flex:1;min-height:0;display:flex;padding:4px 8px}
-#wheel svg{width:100%;height:100%;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+#wheel svg{overflow:visible;margin-top:12px;width:100%;height:calc(100% - 12px);touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
 #wheel{position:relative;container-type:size}
 #wheel path{fill:none;stroke-width:22}#wheel .base{stroke:var(--slot)}
 #wheel .fill{stroke:light-dark(#f58f3c,#d9742a);stroke-width:0;transition:stroke-width .18s}#wheel .fill.in{stroke-width:22}#wheel .split{stroke:var(--page);stroke-width:2.6}
