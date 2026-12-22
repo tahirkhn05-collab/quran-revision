@@ -5,7 +5,7 @@
 <title>Quran Revision</title>
 <meta name="claude:search" content="A Quran memorisation (hifdh) game on the pages of the Madani mushaf, with Al-Fatihah, Al-Baqarah and juz' 18, 29 and 30 ready to revise. You choose the surahs you know on a spiral, a home page tracks progress and suggests what to revise, and it prepares the questions. The page starts blank with only the ayah markers and you pick the phrase that comes next from three large options, with mutashabihat, similar phrases, from surahs you know. Right answers light up green in place, with streaks and stars. White page, warm orange cards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>try{const l=JSON.parse(localStorage.getItem('hifdh-look'));if(l==='light'||l==='dark')document.documentElement.dataset.look=l}catch{}</script>
+<script>try{const l=JSON.parse(localStorage.getItem('hifdh-look'));if(l==='light'||l==='dark')document.documentElement.dataset.look=l}catch{} if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.dataset.app=''</script>
 <link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:light dark;--page:light-dark(#fffefb,#1b1411);--ink:light-dark(#21150d,#f7ecdf);--soft:light-dark(#79604f,#bfa592);--slot:light-dark(#ffe1c2,#4d2f1a);--card:light-dark(#f58f3c,#80400f);--on:light-dark(#2e1503,#fff3e6);--opt:light-dark(#fff,#291b13);--desk:light-dark(#ffd2a6,#110c0a);--line:light-dark(#f0dfd0,#3d2b20);--good:light-dark(#137a42,#74e3a0);--goodbg:light-dark(#c4f0d2,#1c4d31);--bad:light-dark(#b3261e,#ff9d92);--deep:light-dark(#a34700,#ffb277);--track:light-dark(#f6ebe0,#2b1e17);--warm:light-dark(#e87a22,#d9742a)}
@@ -73,9 +73,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-o
 .keys{background:var(--opt);color:var(--ink);border-radius:14px;padding:10px 14px;margin-bottom:8px}
 .screen{position:absolute;inset:0;background:var(--page);display:flex;flex-direction:column;z-index:3}
 .screen header{background:var(--card);color:var(--on);padding:20px 18px 14px;border-radius:0 0 24px 24px}
-/* iPhone Safari blurs what lies just under the clock unless something solid is fixed there; the labels also start below that strip */
-@supports(-webkit-touch-callout:none){#mushaf::before,.screen::before,.screen>header::before{content:"";position:fixed;top:0;left:0;right:0;height:8px;background:var(--page);z-index:1}.screen>header::before{background:var(--card)}
-@media(min-height:600px) and (orientation:portrait){#mushaf{padding-top:24px}#app .screen>header{padding-top:28px}}}
+/* on a phone the browser colours its bars from the body, so match the page. Opened from an iPhone Home Screen, iOS blurs what lies just under the clock, so the labels start below that strip */
+@media(max-width:620px){body{background:var(--page)}}
+@supports(-webkit-touch-callout:none){@media(min-height:600px) and (orientation:portrait){[data-app] #mushaf{padding-top:24px}[data-app] #app .screen>header{padding-top:28px}}}
 .screen h2{font-size:32px;line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
 .screen header p{margin:0 0 12px}
 #find{width:100%;font:inherit;font-size:17px;min-height:46px;border:0;border-radius:14px;padding:0 14px;background:var(--opt);color:var(--ink)}
