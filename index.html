@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quran Revision</title>
+<meta name="claude:search" content="A Quran memorisation (hifz) game on the pages of the Madani mushaf, with Al-Fatihah, Al-Baqarah and juz' 18, 29 and 30 ready to revise. You choose the surahs you know on a spiral, a home page tracks progress and suggests what to revise, and it prepares the questions. The page starts blank with only the ayah markers and you pick the phrase that comes next from three large options, with mutashabihat, similar phrases, from surahs you know. Right answers light up green in place, with streaks and stars. White page, warm orange cards.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#fffefb,#1b1411);--ink:light-dark(#21150d,#f7ecdf);--soft:light-dark(#79604f,#bfa592);--slot:light-dark(#ffe1c2,#4d2f1a);--card:light-dark(#f58f3c,#80400f);--on:light-dark(#2e1503,#fff3e6);--opt:light-dark(#fff,#291b13);--desk:light-dark(#ffd2a6,#110c0a);--line:light-dark(#f0dfd0,#3d2b20);--good:light-dark(#137a42,#74e3a0);--goodbg:light-dark(#c4f0d2,#1c4d31);--bad:light-dark(#b3261e,#ff9d92);--deep:light-dark(#a34700,#ffb277);--track:light-dark(#f6ebe0,#2b1e17);--warm:light-dark(#e87a22,#d9742a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.4 Nunito,"SF Pro Rounded",ui-rounded,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#app{position:relative;height:100%;max-width:620px;margin:auto;overflow:hidden}
+#mushaf{height:100%;background:var(--page);display:flex;flex-direction:column;padding:8px 14px;overflow:hidden}
+#mushaf header,#mushaf footer{display:flex;justify-content:space-between;flex:none;color:var(--soft);font-size:14px;position:relative;z-index:1;background:var(--page)}
+#mushaf header{margin-top:-8px;padding:8px 0 4px}#mushaf footer{justify-content:center;margin-bottom:-8px;padding-bottom:8px}
+h1{font:inherit;margin:0}
+#lines{flex:1;display:flex;flex-direction:column;align-items:center;direction:rtl;min-height:0;position:relative;user-select:none;-webkit-user-select:none;transition:transform .35s}
+.head2{justify-content:center;border:1.5px solid var(--deep);border-radius:.5em;color:var(--deep);max-height:1.7em;margin-block:.15em;font-size:.95em}
+.line{flex:1;display:flex;align-items:center;justify-content:space-between;width:var(--w,14.5em);font-family:var(--pf);line-height:1.5;white-space:nowrap;min-height:0}
+.line.head2{font-family:hafs;justify-content:center}.line.bas{font-family:bas;justify-content:center;font-size:1.15em}
+.line span{flex:none}
+.mid{justify-content:center}.mid .line{flex:none;height:2.05em;justify-content:center;gap:.24em}.mid .head2{height:1.7em;margin-bottom:.6em}
+.line.short{justify-content:center;gap:.05em}
+.nb{white-space:nowrap}
+.hid{color:transparent}
+.now{background:var(--slot);box-shadow:0 0 0 .6px var(--slot)}
+.new{color:var(--good);background:var(--goodbg);box-shadow:0 0 0 .6px var(--goodbg)}
+.glow{animation:glow .75s both}
+@keyframes glow{0%{background:transparent}35%,70%{background:var(--goodbg);color:var(--good)}100%{background:transparent}}
+.clean{color:var(--good)}.slip{color:var(--deep)}
+.bad{color:var(--bad)}
+.cut{width:0;height:1.45em;position:relative}
+.cut::after{content:"";position:absolute;inset-block:0;left:-1.5px;width:3px;border-radius:2px;background:var(--good)}
+.cut.suggested::after{background:repeating-linear-gradient(var(--deep) 0 5px,transparent 5px 8px)}
+#card{position:absolute;z-index:2;left:8px;right:8px;bottom:8px;background:var(--card);color:var(--on);border-radius:24px;padding:8px 10px 10px;box-shadow:0 8px 28px #5a280038}
+#card.top{bottom:auto;top:8px}
+.head{display:flex;align-items:center;gap:8px;min-height:44px;padding-left:8px}
+.head strong{flex:1;font-size:18px;line-height:1.2}
+.streak{display:flex;align-items:center;gap:4px;font-weight:700;font-size:16px;white-space:nowrap}
+.streak.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.3)}}
+.bar{height:8px;border-radius:4px;background:#0002;margin:2px 6px 10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--on);transition:width .4s}
+#opts{display:grid;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+#card button:focus-visible{outline-color:var(--on)}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--opt);color:var(--ink);border-radius:18px;min-height:94px;padding:4px 8px;box-shadow:0 3px 0 #0002}
+.opt:active{transform:translateY(2px)}
+.opt>span{direction:rtl;font-family:hafs;font-size:clamp(25px,7.4vw,34px);line-height:1.55;text-align:center;text-wrap:balance}
+.opt small{font-size:14px;font-weight:700}
+.opt.right{background:var(--good);color:var(--opt)}
+.opt.no{color:var(--bad);animation:shake .35s;cursor:default}
+.opt.no>span{opacity:.5;font-size:clamp(20px,5.8vw,27px)}
+@keyframes shake{25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
+.list{display:grid;gap:8px}
+.list button,.opt2,.go{background:var(--opt);color:var(--ink);font-weight:700;padding:12px 16px;min-height:52px}
+.go{background:var(--on);color:var(--card)}
+.list button.go,.two .go{background:var(--on);color:var(--card)}
+#card p{margin:2px 8px 10px}
+.two{display:flex;gap:8px}.two button{flex:1;padding:8px}
+.stars{display:flex;gap:4px;padding-right:4px}
+.stars svg{width:30px;height:30px;fill:#0002}.stars svg.on{fill:var(--on);animation:pop .5s both}
+.key{display:inline-block;width:4px;height:16px;border-radius:2px;margin-right:8px;vertical-align:-2px;background:var(--good)}
+.key.suggested{background:repeating-linear-gradient(var(--deep) 0 5px,transparent 5px 8px)}
+.mix{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px;max-height:52vh;overflow-y:auto}
+.mix li{background:var(--opt);color:var(--ink);border-radius:16px;padding:10px 14px;display:grid}
+.mix small{font-size:14px;color:var(--soft)}.mix q{quotes:none;font:24px/1.6 hafs;direction:rtl;text-align:right}
+.keys{background:var(--opt);color:var(--ink);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.screen{position:absolute;inset:0;background:var(--page);display:flex;flex-direction:column;z-index:3}
+.screen header{background:var(--card);color:var(--on);padding:20px 18px 14px;border-radius:0 0 24px 24px}
+.screen h2{font-size:32px;line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.screen header p{margin:0 0 12px}
+#find{width:100%;font:inherit;font-size:17px;min-height:46px;border:0;border-radius:14px;padding:0 14px;background:var(--opt);color:var(--ink)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 4px}
+.quick button{border:2px solid var(--line);padding:0 10px;font-size:15px;font-weight:700}
+#all{flex:1;overflow-y:auto;list-style:none;margin:0;padding:0 16px}
+#all label{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--line);cursor:pointer}
+#all input{width:24px;height:24px;accent-color:var(--good);flex:none;margin:0}
+#all b{flex:1;font-weight:700}#all b span{color:var(--soft);font-weight:400}
+#pick footer,#mine footer,#range footer{padding:10px 16px 14px;border-top:1px solid var(--line)}
+#mine .go:disabled,#range .go:disabled{opacity:.5;cursor:default}#pick footer .go,#mine footer .go,#range footer .go{width:100%;background:var(--card);color:var(--on);font-size:18px}
+#list>section{border-bottom:1px solid var(--line);padding:4px 0}#list section.open{padding-bottom:14px}
+#list .juz,#list .surah{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:6px 10px;align-items:center;text-align:left;padding:12px 0;min-height:64px;font-size:20px}#list section section{padding-left:16px}#list .surah{font-size:17px;padding:10px 0;min-height:56px}#list section>button small{font-size:14px;color:var(--soft)}#list section>button svg{width:14px;fill:var(--soft);transition:transform .2s}#list .open>button svg{transform:rotate(90deg)}#list section>button .strip{margin:0;gap:0;border-radius:5px;overflow:hidden;background:var(--line);height:10px}#list .surah .strip{height:7px}#list section>button .strip i{height:100%;border:0;border-radius:0;flex:0 0 auto}
+.ticks .juzh{display:flex;align-items:center;justify-content:space-between;padding-top:14px;font-weight:800;font-size:18px}.ticks .juzh button{font-size:15px;font-weight:700;padding:0 12px;border:2px solid var(--line)}
+#list ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;align-content:start}
+#list li button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:18px;padding:10px 14px;min-height:88px}
+#list li b{font-size:28px;line-height:1;grid-row:span 2;color:var(--deep)}
+#list li q{quotes:none;font:23px/1.6 hafs;direction:rtl;text-align:right;white-space:nowrap;overflow:hidden;grid-column:2/4}
+#list li small{font-size:14px;color:var(--soft)}
+#list .stars{padding:0}#list .stars svg{width:20px;height:20px;fill:var(--line)}#list .stars svg.on{fill:var(--warm);animation:none}
+.link{background:var(--on);color:var(--card);font-weight:700;padding:0 16px}
+#prep{background:var(--card);color:var(--on);align-items:center;justify-content:center;text-align:center;padding:28px;gap:10px}
+#prep h2{margin:0}#prep p{margin:0 0 14px;max-width:26em}
+#prep .bar{width:min(280px,80%)}
+#pick header{padding:16px 18px 12px}#pick header p{margin:0}#pick h2{font-size:clamp(22px,6.7vw,28px);margin-bottom:2px}#pick footer{padding:8px 16px 12px}
+#mine h2,#range h2{font-size:clamp(22px,6.7vw,28px)}#mlist{flex:1;overflow-y:auto;list-style:none;margin:0;padding:4px 16px}
+.ticks label{display:flex;align-items:center;gap:14px;min-height:60px;border-bottom:1px solid var(--line);cursor:pointer}.ticks input{width:26px;height:26px;accent-color:var(--good);flex:none;margin:0}
+.ticks div{flex:none;line-height:1.25}.ticks .many{flex:0 1 auto;max-width:62%}.ticks b{display:block}.ticks small{font-size:14px;color:var(--soft)}.ticks q{flex:1;quotes:none;font:21px/1.6 hafs;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pick .quick{flex-wrap:nowrap;gap:6px;padding:4px 12px 8px}#pick .quick button{flex:1 0 auto;padding:0 8px}
+#now{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36cqmin;text-align:center;pointer-events:none;line-height:1.2}
+#now b{display:block;font-size:4.9cqmin;font-weight:800;line-height:1.1}#now span{display:block;font-size:max(12px,3.5cqmin);color:var(--soft);margin-top:4px;text-wrap:balance;white-space:pre-line}
+#nstate{font-style:normal;font-weight:700;font-size:max(12px,3.6cqmin);color:var(--soft)}#nstate.on,#nstate.part{color:var(--deep)}
+.seg{display:flex;gap:4px;background:#0002;border-radius:14px;padding:4px;margin-top:8px}.seg button{flex:1;border-radius:11px;font-weight:700;padding:0 6px}.seg [aria-pressed=true]{background:var(--opt);color:var(--ink)}
+#all small{font-size:14px;color:var(--soft)}
+.quick button{border:2px solid var(--line);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap}
+.quick button:disabled{opacity:.4;cursor:default}
+#wheel{flex:1;min-height:0;display:flex;padding:4px 8px}
+#wheel svg{width:100%;height:100%;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+#wheel{position:relative;container-type:size}
+#wheel path{fill:none;stroke-width:22}#wheel .base{stroke:var(--slot)}
+#wheel .fill{stroke:light-dark(#f58f3c,#d9742a);stroke-width:0;transition:stroke-width .18s}#wheel .fill.in{stroke-width:22}#wheel .split{stroke:var(--page);stroke-width:2.6}
+#wheel text{font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink);pointer-events:none}#wheel .on text{fill:#2e1503}#wheel .juz{font-size:10px;fill:var(--ink)}#wheel .word{text-anchor:end}
+#wheel .knob{fill:var(--opt);stroke:var(--ink);stroke-width:3.5;filter:drop-shadow(0 2px 4px #0005)}
+#find{border:2px solid var(--line);margin:10px 16px 4px;width:calc(100% - 32px);flex:none}
+.scroll{flex:1;overflow-y:auto;padding:0 16px 24px}
+.scroll h3{font-size:19px;margin:24px 0 8px;font-weight:800}
+.hello{padding:28px 2px 18px}.hello h2{margin:0;font-size:clamp(27px,8vw,34px);white-space:nowrap}
+#run{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:16px;color:var(--soft)}#run svg{width:20px;fill:var(--warm)}
+.now1{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--card);color:var(--on);border-radius:24px;padding:20px}
+.now1 h3{margin:0 0 4px;font-size:23px;line-height:1.15;text-wrap:balance}.now1 p{margin:0;line-height:1.35}.now1 .bar{grid-column:1/-1;margin:0}
+#hgo{width:58px;height:58px;border-radius:50%;background:var(--on);color:var(--card);display:grid;place-items:center}#hgo svg{width:28px;fill:currentColor;margin-left:4px}#hgo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#hgo::after{content:"";position:absolute;inset:0;border-radius:24px}
+.pick1{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;text-align:left;gap:0 12px;border:2px solid var(--line);border-radius:24px;padding:14px 20px;margin-top:12px}.pick1 b{font-size:18px}.pick1 small{font-size:15px;color:var(--soft);grid-column:1}.pick1 svg{width:16px;fill:var(--soft);grid-area:1/2/3/3}
+#pages .scroll>h3,#weakbox h3{margin-top:30px}#reset{display:block;margin:10px auto 0;padding:0 16px;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.weak{list-style:none;margin:0;padding:0}
+.weak li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.weak li>span{flex:1;line-height:1.3}
+.weak small{display:block;font-size:14px;color:var(--soft)}.weak button{background:var(--slot);font-weight:700;padding:0 16px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);margin:0 0 10px}
+.legend i{display:inline-block;width:16px;height:10px;margin-right:6px}
+.strip{grid-column:1/-1;display:flex;gap:2px;margin-top:6px}.strip i{flex:1;height:10px}
+.strip i,.legend i{border-radius:3px;border:1.5px solid var(--line)}
+i.solid{background:var(--good);border-color:var(--good)!important}i.shaky{background:repeating-linear-gradient(45deg,var(--warm) 0 3px,var(--page) 3px 5px);border-color:var(--warm)!important}
+#rlist,#slist,#wlist{list-style:none;margin:0;padding:4px 0}#rnote{margin:0 0 8px;font-size:15px;color:var(--soft);min-height:1.4em}#rpages .two{margin-top:14px}
+.back{background:#0002;font-weight:700;padding:0 16px;margin:-6px 0 8px;border-radius:12px}.alt{width:100%;margin-top:8px;font-weight:700;background:#0002}
+#mall{margin-top:10px}#mayahs{flex:1;overflow-y:auto;padding:16px}#mayahs label{display:block;flex:1;font-weight:700}#mpick{margin-bottom:18px}#mpick[hidden]{display:none!important}.part{display:flex;gap:12px;align-items:flex-end;margin-bottom:14px}.part button{flex:none;width:54px;min-height:54px;padding:0;border:2px solid var(--line)}.part svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}#madd{width:100%}#madd:disabled{opacity:.5}#mnote{font-size:15px;color:var(--soft);margin:14px 0 0}
+#rayahs{padding-top:20px;gap:12px}#rayahs label{flex:1;font-weight:700}select{display:block;width:100%;margin-top:6px;font:inherit;font-size:18px;min-height:54px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:var(--opt);color:var(--ink)}
+#wlist button,#wlist div{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:10px 0;min-height:48px;border-bottom:1px solid var(--line)}#wlist small{font-size:14px;color:var(--soft)}#wlist div{color:var(--soft)}
+#wlist button{background:var(--card);color:var(--on);border:0;border-radius:18px;padding:12px 18px;min-height:72px;margin:10px 0 6px;font-size:22px}#wlist button small{color:inherit}#wlist .jz{display:grid;grid-template-columns:auto 1fr 14px}#wlist .jz small{text-align:right}#wlist .jz svg{width:14px;fill:currentColor;transition:transform .2s}#wlist .open .jz svg{transform:rotate(90deg)}
+#wlist .sub{list-style:none;margin:0 0 12px;padding:0 0 0 14px}#wlist .sub button{background:none;color:var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px;min-height:56px;margin:0;font-size:18px}#wlist .sub button small{color:var(--soft)}#wlist .sub div{padding:10px 4px}
+#wnote{font-size:15px;color:var(--soft)}
+.dim{opacity:.35}
+.plain{border:2px solid var(--line);font-weight:700;padding:0 16px}#change,.mchange,#wmore{width:100%;margin-top:16px}#wmore{background:none}#sure p{margin:0 0 10px}
+#sync{font-size:14px;color:var(--soft);margin:18px 0 0}
+[hidden]{display:none!important}
+@media(max-height:680px){#pick header{padding:10px 14px}#pick h2{font-size:clamp(18px,5.6vw,22px)}#modes{margin-top:6px;padding:3px}#pick .quick{padding-bottom:4px}#wheel{padding:0 4px}}
+@media(min-width:1000px){#app{max-width:1040px;padding-right:420px}#card,#card.top{left:auto;right:0;width:400px;top:50%;bottom:auto;transform:translateY(-50%)}.opt>span{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+  <section id="mushaf" aria-label="Mushaf page">
+    <header><span id="hizb"></span><h1 id="sname"></h1></header>
+    <div id="lines" lang="ar" aria-hidden="true"></div>
+    <footer id="num"></footer>
+  </section>
+  <section id="card" aria-label="Question"></section>
+  <section class="screen" id="pick" aria-label="Surahs you know" hidden>
+    <header>
+      <h2>Which surahs do you know?</h2>
+      <div id="modes" class="seg" role="group" aria-label="How to choose"></div>
+    </header>
+    <div id="wheel"><div id="now" aria-live="polite"><b id="nname"></b><span id="njuz"></span><i id="nstate"></i></div></div>
+    <input id="find" type="search" placeholder="Search by name or number" aria-label="Search surahs" autocomplete="off">
+    <ul id="all"></ul>
+    <div class="quick" id="quick"></div>
+    <footer><button type="button" class="go" id="done"></button></footer>
+  </section>
+  <section class="screen" id="mine" aria-label="What you know" hidden>
+    <header><h2>Which <span id="mwhat">pages</span> of <span style="white-space:nowrap" id="mname"></span> do you know?</h2><p>You will only be tested on these.</p><div id="how" class="seg" role="group" aria-label="Choose by"></div><button type="button" class="link" id="mall"></button></header>
+    <ul id="mlist" class="ticks"></ul>
+    <div id="mayahs" hidden><label id="mpick">Surah<select id="msurah"></select></label><div id="mparts"></div><button type="button" class="plain" id="madd">Add another part</button><p id="mnote" aria-live="polite"></p></div>
+    <footer><button type="button" class="go" id="mdone"></button></footer>
+  </section>
+  <section class="screen" id="what" aria-label="What to revise" hidden>
+    <header><button type="button" class="back" id="wback">Back</button><h2>What would you like to revise?</h2></header>
+    <div class="scroll"><ul id="wlist"></ul><p id="wnote"></p><button type="button" class="plain" id="wchange">Change my surahs</button></div>
+  </section>
+  <section class="screen" id="range" aria-label="Pages or ayahs" hidden>
+    <header><button type="button" class="back" id="rback">Back</button><h2>What would you like to revise from <span style="white-space:nowrap" id="rname"></span></h2><div id="by" class="seg" role="group" aria-label="Choose by"></div></header>
+    <div class="scroll">
+      <div id="rpages"><ul id="rlist" class="ticks"></ul><div class="two"><button type="button" class="plain" id="rall"></button></div></div>
+      <div id="rsurahs"><ul id="slist" class="ticks"></ul></div>
+      <div id="rayahs" class="two"><label>From<select id="afrom"></select></label><label>To<select id="ato"></select></label></div>
+      <div class="two" style="margin-top:14px"><button type="button" class="plain" id="rmine">Change what I know</button></div>
+    </div>
+    <footer><p id="rnote" aria-live="polite"></p><button type="button" class="go" id="rgo"></button></footer>
+  </section>
+  <section class="screen" id="pages" aria-label="Home" hidden>
+    <div class="scroll">
+      <div class="hello"><h2>Assalamu alaikum</h2><span id="run" hidden></span></div>
+      <div class="now1"><div><h3 id="htitle"></h3><p id="htext"></p></div><button type="button" id="hgo"></button><div class="bar" id="hbar" hidden><i></i></div></div>
+      <ul class="weak" id="also" aria-label="Also started"></ul>
+      <button type="button" class="pick1" id="choose"><b>Choose what to revise</b><small>Pick a juz', surah, page or ayahs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l9 8-9 8z"/></svg></button>
+      <div id="weakbox"><h3>Shaky phrases</h3><ul class="weak" id="weak"></ul></div>
+      <h3>My progress</h3>
+      <div id="list"></div>
+      <button type="button" class="plain" id="change"></button>
+      <p id="sync"></p>
+      <button type="button" id="reset">Reset profile</button>
+      <div id="sure" hidden><p>This clears your surahs, scores and progress on all your devices. It can't be undone.</p><div class="two"><button type="button" class="link" id="wipe">Reset profile</button><button type="button" class="plain" id="nowipe">Keep it</button></div></div>
+    </div>
+  </section>
+  <section class="screen" id="prep" aria-live="polite" hidden>
+    <h2 id="ptitle"></h2><p id="ptext"></p><div class="bar"><i id="pbar"></i></div>
+  </section>
+</main>
+<script src="surahs.js"></script>
+<script src="shape.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), KNOWN='hifz-known', SEEN='hifz-flow';
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const btn=(text,fn,cls)=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
+const svg=(d,cls)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');if(cls)s.setAttribute('class',cls);const p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',d);s.append(p);return s};
+const STAR='M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z', FLAME='M13 2c1 4 6 6 6 12a7 7 0 0 1-14 0c0-3 1.500-5 3-6 0 2 .8 3 2 3.500C9.500 8 11 4.500 13 2z';
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const key=p=>'hifz-p'+p, bestKey=p=>key(p)+'-best', ROUND=n=>[n[0]>=.5,n[0]>=.8,n[0]===1];
+
+/* What the reader knows, in parts: a surah that runs across several juz' has one part in each, so knowing juz' 1
+   does not claim the rest of Al-Baqarah. Saved as the surah's number when all of it is known, else "surah:juz". */
+const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+const PARTS=[]; for(let s=1,j=0;s<=114;s++){ while(JUZ[j+1]&&JUZ[j+1][0]===s&&JUZ[j+1][1]===1)j++; PARTS.push({s,j:j+1,a:1}); while(JUZ[j+1]?.[0]===s){j++;PARTS.push({s,j:j+1,a:JUZ[j][1]})} }
+const partsOf=(k,n)=>PARTS.map((x,i)=>i).filter(i=>PARTS[i][k]===n), OF={s:[],j:[]}; for(let n=1;n<=114;n++)OF.s[n]=partsOf('s',n); for(let n=1;n<=30;n++)OF.j[n]=partsOf('j',n);
+const state=(k,n)=>{const c=OF[k][n].filter(i=>known.has(i)).length;return c===OF[k][n].length?'on':c||[...pages].some(u=>PG[u][k==='s'?'s':'j']===n)?'part':''}; // k: 's' surah, 'j' juz'
+const knows=(s,a)=>known.has(OF.s[s].findLast(i=>PARTS[i].a<=a)), mySurahs=()=>[...new Set([...[...known].map(i=>PARTS[i].s),...[...pages].map(u=>PG[u].s)])];
+const enc=()=>Array.from({length:114},(_,i)=>i+1).flatMap(s=>state('s',s)==='on'?[s]:OF.s[s].filter(i=>known.has(i)).map(i=>s+':'+PARTS[i].j));
+const dec=l=>new Set((Array.isArray(l)?l:[]).flatMap(x=>{const [s,j]=String(x).split(':').map(Number);return (OF.s[s]||[]).filter(i=>!j||PARTS[i].j===j)}));
+/* What is prepared. BOOK: {surah: [[page, first ayah, last ayah, juz', hizb, opening words], ...]}. A unit is one surah's share
+   of one page: its id is the page number, or surah * 1000 + page when it is not the first surah there.
+   A unit is known when its part of the surah is ticked. `pages` holds single units known from parts that are not,
+   and `some` the ayahs known of a unit in `pages` when that is not all of them. */
+const PG={}, UN={}, AT={}, BY={}, NAME=s=>SURAHS[s-1];
+for(const s of Object.keys(BOOK).map(Number))for(const [p,a,z,j,h,w] of BOOK[s]){ const id=UN[p]?s*1000+p:p; PG[id]={id,p,s,a,z,j,h,w,part:OF.s[s].findLast(i=>PARTS[i].a<=a)}; (UN[p]??=[]).push(id); BY[s+':'+p]=id; }
+for(const p in SHAPE)AT[p]=SHAPE[p].flatMap(([k,n])=>{const [x,y]=String(k).split(':'), s=y?+x:PG[UN[p][0]].s, a=+(y||x);return [...Array(n)].map((_,j)=>({s,a,j,u:BY[s+':'+p]}))});
+const pagesIn=s=>BOOK[s].map(x=>BY[s+':'+x[0]]), unitsOf=ids=>[...new Set(ids.map(u=>PG[u].p))].sort((a,b)=>a-b);
+/* Groups are what the reader picks from: a surah, or a whole juz' where the surahs are short and share pages */
+const JOINED=[29,30], SEVERAL=[18,29,30], GROUP={}, add=(g,name,s)=>{(GROUP[g]??={id:g,name,s:[],ids:[]}).s.push(s);GROUP[g].ids.push(...pagesIn(s))}; for(const s of Object.keys(BOOK).map(Number)){ const j=BOOK[s][0][3]; add(s,NAME(s),s); if(SEVERAL.includes(j))add('j'+j,`Juz' ${j}`,s); }
+// the headings on the home page: a surah, or the whole juz' where the surahs are short and share pages
+const homeOf=s=>JOINED.includes(BOOK[s][0][3])?'j'+BOOK[s][0][3]:s, READY=[...new Set(Object.keys(BOOK).map(Number).sort((a,b)=>a-b).map(homeOf))], partPages=i=>BOOK[PARTS[i].s]?pagesIn(PARTS[i].s).filter(u=>PG[u].part===i):[];
+let pages=new Set(), some=new Map(), asked=new Set(), cur=READY[0]; // asked: groups whose pages the reader has gone through; cur: the one being chosen from
+const has=u=>known.has(PG[u]?.part)||pages.has(u), hasPage=p=>!!UN[p]?.some(has), mineOf=g=>GROUP[g].ids.filter(has), mineP=()=>Object.keys(UN).map(Number).filter(p=>hasPage(p)&&asks(p).length);
+const lead=p=>PG[UN[p].find(has)??UN[p][0]], namesOn=p=>UN[p].filter(has).map(u=>NAME(PG[u].s));
+const ayahs=u=>Array.from({length:PG[u].z-PG[u].a+1},(_,i)=>PG[u].a+i), partly=u=>!known.has(PG[u]?.part)&&pages.has(u)&&some.has(u);
+const kn=(u,a)=>has(u)&&(!partly(u)||some.get(u).has(a)), got=u=>ayahs(u).filter(a=>kn(u,a)), sure=x=>kn(x.u,x.a), ended=p=>!!AT[p]&&sure(AT[p].at(-1));
+const runs=l=>{const o=[];for(const a of [...l].sort((x,y)=>x-y))o.length&&o.at(-1)[1]===a-1?o.at(-1)[1]=a:o.push([a,a]);return o}, dash=l=>runs(l).map(([a,z])=>a===z?''+a:`${a}–${z}`).join(', ');
+function mark(ids,ok){ // these units are known exactly as far as ok(unit, ayah) says; a part known in full is kept as a part
+  for(const i of new Set(ids.map(u=>PG[u].part))){ const l=partPages(i).map(u=>[u,ids.includes(u)?ayahs(u).filter(a=>ok(u,a)):got(u)]), all=l.every(([u,g])=>g.length===ayahs(u).length);
+    all?known.add(i):known.delete(i); for(const [u,g] of l){pages.delete(u);some.delete(u);if(!all&&g.length){pages.add(u);if(g.length<ayahs(u).length)some.set(u,new Set(g))}} } }
+const settle=()=>PARTS.forEach((_,i)=>{const ps=partPages(i);if(ps.length&&ps.every(u=>pages.has(u)&&!some.has(u))){known.add(i);ps.forEach(u=>pages.delete(u))}});
+/* A round is a list of [page, phrase] in order, so it can run over several pages. Phrase 0 opens a page: it is given at
+   the start of a round, and asked as a "join" when the page before it has just been recited.
+   kind: 'page' one whole page, 'range' pages or ayahs the reader chose, 'weak' shaky or missed phrases.
+   missed: "page.phrase" got wrong; mix: what they were confused with; span: first and last ayah when chosen by ayah */
+const RANGE='hifz-range', DATA={}, seg=([p,i])=>DATA[p].segs[i], id=([p,i])=>p+'.'+i;
+let page=0, LINES=[], SEGS=[], st=null, known=new Set(), view='quiz', busy=false, timer, plans=[], screen='', recite=!!read('hifz-recite'), shown=-1;
+const cutsOf=q=>[...new Set(q.map(x=>x[0]))].map(p=>p+':'+names(p).length+(n=>n?'/'+n:'')(SHAPE[p].reduce((n,y)=>n+Math.max(0,(y[2]||0)-1),0))).join(); // how the pages of a round were split when it began
+const fresh=(kind,q,span)=>({v:4,kind,q,span,c:cutsOf(q),at:0,missed:[],mix:[],streak:0,top:0});
+const slotOf=s=>s.kind==='page'?key(s.q[0][0]):s.kind==='range'?RANGE:null, save=()=>{const k=slotOf(st);if(k)write(k,st)};
+const asks=p=>AT[p].map((_,i)=>i).filter(i=>i&&sure(AT[p][i])), wholePage=p=>asks(p).map(i=>[p,i]);
+// every phrase of these units in order. A page's opening phrase is given, unless the page before runs into it
+const gather=(ids,ok=()=>true)=>{const q=[], l=new Set(ids);for(const p of unitsOf(ids))AT[p].forEach((x,i)=>{if(l.has(x.u)&&sure(x)&&ok(x)&&(i||q.length&&q.at(-1)[0]===p-1&&q.at(-1)[1]===AT[p-1].length-1))q.push([p,i])});return q};
+const joins=q=>q.filter(x=>x[1]===0).length;
+function load(k){ // an unfinished round, or null; rounds saved before they could cover several pages are converted
+  let d=read(k); if(d?.v===3&&Array.isArray(d.queue)&&Array.isArray(d.missed)&&Array.isArray(d.mix)){const p=+k.slice(6);if(!SHAPE[p]||SHAPE[p].some(y=>y[2])||d.queue.length!==names(p).length-1)return null;d={...fresh('page',d.queue.map(i=>[p,i])),at:d.at,missed:d.missed.map(i=>p+'.'+i),mix:d.mix.filter(x=>x&&x.t).map(x=>({...x,p})),streak:d.streak||0,top:d.top||0}}
+  return d?.v===4&&Array.isArray(d.q)&&Array.isArray(d.missed)&&Array.isArray(d.mix)&&d.q.length&&d.q.every(x=>Array.isArray(x)&&SHAPE[x[0]]&&x[1]>=0&&x[1]<names(x[0]).length)&&d.at>=0&&d.at<d.q.length&&(d.c?d.c===cutsOf(d.q):!d.q.some(x=>SHAPE[x[0]].some(y=>y[2])))?d:null;
+}
+
+/* Progress. days: {date:[asked,right first time]}; pages: {page:{segs:{"ayah.n":[time,last five results]},rounds:[[time,right,asked]],best}} */
+const LOG='hifz-log', DAY=864e5, dayKey=(t=Date.now())=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dayNo=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)};
+let log=read(LOG); if(!log||!log.pages||!log.days)log={days:{},pages:{}};
+const rec=p=>log.pages[p]??={segs:{},rounds:[],best:0};
+// an ayah whose cuts were changed gets new names, so scores for its old phrases are not mistaken for new ones
+const names=p=>SHAPE[p].flatMap(([a,n,r])=>[...Array(n)].map((_,j)=>a+'.'+j+(r?'abcdefgh'[r]:''))), who=([p,i])=>AT[p][i]; // in page order; the first is given
+const shaky=h=>h.slice(-2).includes('0'), weakOf=p=>names(p).map((k,i)=>[k,i]).filter(([k,i])=>i&&sure(AT[p][i])&&shaky(rec(p).segs[k]?.[1]||''));
+function note([p,i],ok){ const k=names(p)[i], r=rec(p), now=Date.now(), d=log.days[dayKey()]??=[0,0]; r.segs[k]=[now,((r.segs[k]?.[1]||'')+(ok?1:0)).slice(-5)]; d[0]++; if(ok)d[1]++; }
+const keep=()=>{write(LOG,log);sync()};
+// Rounds that covered all of the page that is known now; learning more of it puts it back to not yet done
+const full=p=>rec(p).rounds.filter(x=>x[2]>=asks(p).length), bestOf=p=>rec(p).rounds.length?Math.max(0,...full(p).map(x=>x[1]/x[2])):rec(p).best||0;
+// Better scores push the next revision further away; a poor one brings it back tomorrow
+function due(p){ let lv=0,last=0; for(const [t,ok,n] of full(p)){lv=ok===n?Math.min(lv+1,4):ok/n>=.8?Math.min(lv,1):0;last=t} return last?dayNo(last)+[1,3,7,14,30][lv]-dayNo(Date.now()):null; }
+for(const p in SHAPE)if(!log.pages[p]){ // bring over anything saved before progress was kept
+  const b=read(bestKey(p)), d=read(key(p)), r=rec(p), n=SHAPE[p].reduce((s,x)=>s+x[1],0)-1; if(typeof b==='number')r.best=b>1?b/n:b;
+  if(d&&d.v===3&&Array.isArray(d.queue)&&Array.isArray(d.missed)){ d.queue.slice(0,d.at).forEach(i=>{const k=names(p)[i];if(k)r.segs[k]=[1,d.missed.includes(i)?'0':'1']}); if(d.at===n&&d.queue.length===n)r.rounds.push([1,n-d.missed.length,n]); }
+}
+write(LOG,log);
+
+/* Keep a copy in the reader's own private storage. Merging is the same in any order, so devices settle on one answer. */
+const KP='hifz-pages', KA='hifz-ayahs', readSome=d=>new Map(Object.entries(d&&typeof d==='object'?d:{}).filter(([u,l])=>pages.has(+u)&&Array.isArray(l)).map(([u,l])=>[+u,new Set(ayahs(+u).filter(a=>l.some((x,i)=>i%2===0&&a>=x&&a<=l[i+1])))]).filter(([u,s])=>s.size&&s.size<ayahs(u).length)),
+  // kept as {unit: [first, last, first, last, ...]}
+  packSome=()=>Object.fromEntries([...some].map(([u,s])=>[u,runs(s).flat()])), ASKED='hifz-asked', readPages=l=>new Set((Array.isArray(l)?l:[]).filter(p=>PG[p])),
+  readAsked=(l,old)=>new Set(Array.isArray(l)?l.filter(g=>GROUP[g]):Array.isArray(old)?[24]:[]), // before there were several surahs, pages meant An-Nur
+  jot=()=>{write(KNOWN,enc());write(KP,[...pages]);write(KA,packSome());write(ASKED,[...asked])}, KT='hifz-known-t'; let store=null, remote={}, sending=false, again=false, wait, synced='';
+const canon=v=>Array.isArray(v)?'['+v.map(canon)+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>k+':'+canon(v[k]))+'}':JSON.stringify(v);
+const RESET='hifz-reset'; let epoch=read(RESET)||0;
+function wipe(e){ try{Object.keys(localStorage).filter(k=>k.startsWith('hifz-')).forEach(k=>localStorage.removeItem(k))}catch{} epoch=e; write(RESET,e); log={days:{},pages:{}}; known=new Set(); pages=new Set(); some=new Map(); asked=new Set(); recite=false; }
+const mine=()=>({known:{list:enc(),pages:[...pages].sort((a,b)=>a-b),ayahs:packSome(),asked:[...asked].map(String).sort().map(g=>+g||g),t:read(KT)||0},days:{days:log.days},...Object.fromEntries(Object.entries(log.pages).map(([p,r])=>['p'+p,r]))});
+function merge(id,d){
+  if(id==='known'){ if(Array.isArray(d.list)&&(d.t>(read(KT)||0))){known=dec(d.list);pages=readPages(d.pages);some=readSome(d.ayahs);asked=readAsked(d.asked,d.pages);settle();jot();write(KT,d.t)} }
+  else if(id==='days'){ for(const [k,v] of Object.entries(d.days||{})){const m=log.days[k];log.days[k]=m?[Math.max(m[0],v[0]),Math.max(m[1],v[1])]:[...v]} }
+  else if(SHAPE[id.slice(1)]){ const r=rec(id.slice(1));
+    for(const [k,v] of Object.entries(d.segs||{}))if(!r.segs[k]||v[0]>r.segs[k][0]||v[0]===r.segs[k][0]&&v[1]>r.segs[k][1])r.segs[k]=[...v];
+    // stored as {time:[right,asked]} because a list of lists is awkward to keep in a document
+    for(const [t,v] of Object.entries(d.rounds||{}))if(!r.rounds.some(x=>x[0]===+t))r.rounds.push([+t,...v]);
+    r.rounds.sort((a,b)=>a[0]-b[0]); r.rounds=r.rounds.slice(-60); r.best=Math.max(r.best||0,d.best||0); }
+}
+const pack=(id,v)=>({...(id[0]==='p'?{...v,rounds:Object.fromEntries(v.rounds.map(([t,...x])=>[t,x]))}:v),e:epoch});
+function sync(ms=2500){ if(!store)return; clearTimeout(wait); wait=setTimeout(send,ms); }
+async function send(){
+  if(sending){again=true;return} sending=true;
+  try{ for(const [id,v] of Object.entries(mine())){ const d=JSON.parse(JSON.stringify(pack(id,v))), c=canon(d); if(remote[id]===c||id==='known'&&!d.t&&!d.list.length||id[0]==='p'&&!Object.keys(d.segs).length&&!d.best)continue; await store.doc(id).set(d); remote[id]=c; } synced='yes'; }
+  catch(e){ synced='no'; if(e?.code==='unavailable'){sending=false;setTimeout(send,8000+Math.random()*4000)} }
+  sending=false; said(); if(again){again=false;sync()}
+}
+const said=()=>{$('sync').textContent=synced==='yes'?'Your progress is saved to your Claude account, so it follows you to your other devices.':synced==='no'?'Your progress is saved on this device. It could not be saved to your account just now.':'Your progress is saved on this device.'};
+async function connect(){
+  try{
+    const c=window.claude; if(!c?.use)return; const [db,user]=await Promise.all([c.use('db'),c.use('user')]), id=await user?.id(); if(!db||!id)return;
+    const col=db.collection('data/users/'+id);
+    col.onSnapshot(s=>{ if(s.metadata.fromCache||s.metadata.hasPendingWrites)return; const before=canon(mine());
+      const newest=Math.max(0,...s.docs.map(d=>d.data().e||0)); if(newest>epoch)wipe(newest);
+      for(const d of s.docs){remote[d.id]=canon(d.data());if((d.data().e||0)>=epoch)merge(d.id,d.data())}
+      store=col; synced='yes'; write(LOG,log); said(); sync(300);
+      if(canon(mine())!==before&&!drag){ if(screen==='pick'){ if(!read(SEEN)&&(known.size||pages.size)&&!undo.length){write(SEEN,1);home()}else drawPick(); } else if(screen==='pages'||screen==='mine'&&(asked.size||!read(SEEN)))read(SEEN)?home():show('pick'); else if(screen==='what')read(SEEN)?drawWhat():show('pick'); else if(screen==='range')!read(SEEN)?show('pick'):mineOf(cur).length?drawRange():show('what'); }
+    },()=>{store=null;synced='no';said()});
+  }catch{}
+}
+addEventListener('visibilitychange',()=>{if(document.hidden&&store){clearTimeout(wait);send()}});
+/* The three options for each question. Similar phrases come only from surahs the reader knows, or from
+   from pages of the prepared surahs they know. Phrases already showing on the page are easy to rule out, so they come last. */
+function plan(k){
+  const [p,i]=st.q[k], s=seg(st.q[k]), segs=DATA[p].segs, hidden=new Set(st.q.slice(k).filter(x=>x[0]===p).map(x=>x[1]));
+  const away=s.s.filter(x=>BY[x[0]+':'+x[2]]?kn(BY[x[0]+':'+x[2]],x[1])&&(i||x[2]!==p-1):knows(x[0],x[1])).map(([s,a,pp,score,t])=>({s,a,p:pp,t,r:score+Math.random()*.35})).sort((a,b)=>b.r-a.r);
+  const T=AT[p][0].s, me=s.u||T, all=s.w.map(([a,j,t,u=T],n)=>({a,u,un:u===me?'':NAME(u),t,on:i?'on this page':'on page '+p,ahead:j<0?segs.some((x,m)=>x.a===a&&(x.u||T)===u&&hidden.has(m)):hidden.has(j),r:Math.random()*3-n})).sort((a,b)=>b.r-a.r), here=all.filter(x=>kn(BY[x.u+':'+p],x.a)), clash=t=>t.startsWith(s.t)||s.t.startsWith(t);
+  // when little is known: any other known phrase of this page, and only if nothing else is left one not learnt yet
+  const near=shuffle(segs.map((y,m)=>({a:y.a,u:y.u||T,un:(y.u||T)===me?'':NAME(y.u||T),t:y.t,on:i?'on this page':'on page '+p,ahead:hidden.has(m)})).filter((x,m)=>m!==i&&sure(AT[p][m])&&!clash(x.t))), rest=all.filter(x=>!here.includes(x));
+  const ahead=here.filter(x=>x.ahead), seen=here.filter(x=>!x.ahead);
+  const line=Math.random()<.5?[away[0],ahead[0],...away.slice(1),...ahead,...seen]:[...away.slice(0,2),...ahead,...seen];
+  const traps=[]; for(const x of [...line,...near,...rest])if(x&&traps.length<2&&x.t!==s.t&&!traps.some(t=>t.t===x.t))traps.push(x);
+  return {order:shuffle([s,...traps]),out:new Set()};
+}
+const prepare=()=>{plans=st.q.map((_,k)=>plan(k))};
+
+function turnTo(p){ page=p; LINES=DATA[p].lines; SEGS=DATA[p].segs; const c=st.q[st.at], s=c&&c[0]===p?who(c).s:lead(p).s, g=PG[UN[p][0]]; $('hizb').textContent=`Juz' ${g.j}, ${g.h}`; $('sname').textContent=NAME(s); $('num').textContent=p; $('mushaf').style.setProperty('--pf','p'+p); $('mushaf').style.setProperty('--w',(DATA[p].wide||14.5)+'em'); }
+const left=()=>new Set(st.q.slice(st.at).filter(x=>x[0]===page).map(x=>x[1]));
+function drawPage(){
+  const quiz=view!=='splits', hidden=quiz?left():new Set(), c=st.q[st.at], over=quiz&&!c, now=!quiz||!c?-1:c[1]===0?SEGS.length-1:c[1], T=AT[page][0].s, Q=new Set(st.q.filter(x=>x[0]===page).map(x=>who(x).s)); if(st.kind==='page'&&has(UN[page][0]))Q.add(T);
+  const off=(s=T,a)=>quiz&&(st.span?s!==who(st.q[0]).s||a<st.span[0]||a>st.span[1]:st.kind!=='weak'&&(Q.size&&!Q.has(s)||!kn(BY[s+':'+page],a))); // not part of this round
+  const box=$('lines'); box.textContent='';
+  const row=c=>{const d=el('div','line '+c);box.append(d);return d};
+  box.classList.toggle('mid',page<3); // the opening two pages have short, centred lines
+  let prev=0;
+  LINES.forEach((L,n)=>{
+    if(L==='B'){row('bas').textContent='ﭑﭒﭓﭔ';return}
+    if(typeof L==='string'){row('head2').textContent=L;return}
+    const d=row(DATA[page].short?.includes(n)?'short':'');
+    for(const w of L){
+      if(!quiz&&w.s!==undefined&&w.s!==prev){ if(SEGS[prev].c)d.append(el('span','cut '+SEGS[prev].c)); prev=w.s; }
+      const e=el('span','',w.g);
+      if(w.s!==undefined){ e.dataset.a=(SEGS[w.s].u||T)+':'+SEGS[w.s].a; e.dataset.s=w.s; if(hidden.has(w.s))e.classList.add('hid'); if(w.s===now)e.classList.add('now'); if(over&&st.missed.includes(page+'.'+w.s))e.classList.add('bad'); if(off(SEGS[w.s].u,SEGS[w.s].a))e.classList.add('dim'); }
+      else if(w.m){ e.dataset.m=(w.u||T)+':'+w.m; if(off(w.u,w.m))e.classList.add('dim'); if(quiz)medal(e,w.m,w.u||T,hidden); }
+      d.append(e);
+    }
+  });
+}
+// an ayah's marker turns green when it is finished without a slip, orange with one
+function medal(e,a,s,hidden){
+  const mine=SEGS.map((s,i)=>i).filter(i=>SEGS[i].a===a&&AT[page][i].s===s);
+  if(mine.some(i=>hidden.has(i))||!st.q.slice(0,st.at).some(x=>x[0]===page&&mine.includes(x[1])))return;
+  e.classList.add(mine.some(i=>st.missed.includes(page+'.'+i))?'slip':'clean');
+}
+function fit(){
+  const m=$('mushaf'), quiz=view==='menu'||view==='mix'||view==='quiz'&&st.at<st.q.length, wide=innerWidth>=1000;
+  m.style.paddingBottom=quiz||wide?'':$('card').offsetHeight+16+'px'; // nothing being asked: keep the whole page clear of the card
+  const b=$('lines'); b.style.fontSize=Math.min((m.clientWidth-28)/((DATA[page].wide||14.5)+.02),b.clientHeight/15/1.45)+'px';
+  place();
+}
+// Put the card where it hides least, then slide the page if the active line is still under it
+function place(){
+  const c=$('card'), b=$('lines'), t=[...document.querySelectorAll('.now,.new')]; 
+  if(!t.length||innerWidth>=1000){c.classList.remove('top');b.style.transform='';return}
+  const ls=[...new Set(t.map(e=>e.parentNode))], lh=ls[0].offsetHeight, top0=b.offsetTop;
+  const a=top0+ls[0].offsetTop, z=top0+ls.at(-1).offsetTop+lh, H=$('app').clientHeight, h=c.offsetHeight+14;
+  const up=Math.max(0,z-(H-h)), down=Math.max(0,h-(a-lh));   // from the top, keep the line before it in view too
+  const atTop=up>down; c.classList.toggle('top',atTop);
+  const y=atTop?down:-up; b.style.transform=y?`translateY(${y}px)`:'';
+}
+
+const from=x=>Number.isInteger(x.s)?`${SURAHS[x.s-1]} ${x.s}:${x.a}`:x.un?`${x.un} ${x.a}, ${x.on}`:`Ayah ${x.a} ${x.on}`;
+function menuBtn(){ const m=btn('',()=>go('menu')); m.setAttribute('aria-label','Menu'); m.style.width='44px'; const i=svg('M4 6h16v2.400H4zM4 10.800h16v2.400H4zM4 15.600h16V18H4z'); i.style.cssText='width:24px;fill:currentColor;display:block;margin:auto'; m.append(i); return m; }
+function drawCard(){
+  const c=$('card'), cur=st.q[st.at], s=cur&&seg(cur), head=el('div','head'), list=el('div','list'); c.textContent='';
+  if(view==='menu'){
+    head.append(el('strong','','Menu')); c.append(head,list);
+    list.append(btn('Home',()=>show('pages')),btn(recite?'Recite first: on':'Recite first: off',()=>{recite=!recite;write('hifz-recite',recite);go('menu')}),btn('See how the ayahs are split',()=>go('splits')),btn('Restart this round',()=>start(st)),btn('Back to quiz',()=>go('quiz'),'go')); return;
+  }
+  if(view==='mix'){
+    const u=el('ul','mix'); head.append(el('strong','','Your mix-ups'));
+    for(const x of st.mix.filter(x=>x&&x.t)){ const a=seg([x.p,x.i]), li=el('li'), no=el('q','bad',x.t), ok=el('q','clean',a.t); no.lang=ok.lang='ar';
+      li.append(el('small','',`You chose this, from ${x.f.replace('Ayah','ayah')}`),no,el('small','',`Ayah ${a.a} goes`),ok); u.append(li); }
+    c.append(head,u,list); list.append(btn('Back to results',()=>go('quiz'),'go')); return;
+  }
+  if(view==='splits'){
+    const k=el('div','keys');
+    for(const [cls,t] of [['mark','Stop mark in the mushaf'],['suggested','Added where a new clause begins']]){const d=el('div');d.append(el('i','key '+cls),t);k.append(d)}
+    head.append(el('strong','','Ayahs are split to help you memorise. When reciting, follow the stop signs in your mushaf.')); c.append(head,k,list); list.append(btn('Back to quiz',()=>go('quiz'),'go')); return;
+  }
+  if(!s){
+    const n=st.q.length, k=st.missed.length, r=(n-k)/n, stars=el('div','stars'), full=st.kind==='page';
+    [r>=.5,r>=.8,!k].forEach((on,i)=>{const x=svg(STAR,on?'on':'');x.style.animationDelay=i*.15+'s';stars.append(x)});
+    head.append(el('strong','',`${n-k} of ${n} first time`),stars,menuBtn()); c.append(head);
+    c.append(el('p','',`Longest streak ${st.top}`+(full?`, best score ${Math.round(bestOf(page)*n)}.`:'.')));
+    const mixed=st.mix.filter(x=>x&&x.t).length; if(mixed){const b=btn(`See where your ${mixed===1?'mix-up was':mixed+' mix-ups were'} from`,()=>go('mix'),'opt2'); b.style.cssText='width:100%;margin-bottom:8px'; c.append(b)}
+    list.className='two';
+    if(k)list.append(btn(`Practise missed (${k})`,()=>start(fresh('weak',st.q.filter(x=>st.missed.includes(id(x))))),'go'));
+    list.append(btn('Home',()=>show('pages'),k?'opt2':'go')); if(!k&&full&&mineP().some(p=>p>page))list.prepend(btn('Next page',()=>next(),'opt2')); c.append(list); return;
+  }
+  const w=who(cur), of=UN[cur[0]].length>1?' of '+NAME(w.s):'';
+  const strong=el('strong','',w.a===1&&!w.j?`How does ${NAME(w.s)} begin?`:cur[1]===0?`How does page ${cur[0]} begin?`:s.k==='whole'?`Which is ayah ${s.a}${of}?`:s.k==='start'?`How does ayah ${s.a}${of} begin?`:s.k==='end'?`How does ayah ${s.a}${of} end?`:`What comes next in ayah ${s.a}${of}?`);
+  whole(strong);
+  strong.id='ask'; strong.setAttribute('aria-live','polite'); head.append(strong);
+  const k=el('span','streak'); k.id='streak'; k.hidden=st.streak<2; const f=svg(FLAME); f.style.cssText='width:20px;fill:currentColor'; k.append(f,el('span','',st.streak)); k.title='Right in a row'; head.append(k);
+  head.append(menuBtn());
+  const bar=el('div','bar'), fill=el('i'); fill.style.width=st.at/st.q.length*100+'%'; bar.append(fill); bar.setAttribute('role','img'); bar.setAttribute('aria-label',`Question ${st.at+1} of ${st.q.length}`);
+  if(recite&&shown!==st.at&&!plans[st.at].out.size){ c.append(head,bar,el('p','','Recite it from memory first.'),list); list.append(btn('Show the options',()=>{shown=st.at;drawCard();fit()},'go')); return; }
+  const o=el('div'); o.id='opts'; const p=plans[st.at];
+  for(const x of p.order){
+    const b=btn('',()=>choose(x,b),'opt'); b.dataset.ok=x===s?1:0; b.lang='ar'; b.append(el('span','',x.t));
+    if(p.out.has(x))rule(b,x); o.append(b);
+  }
+  c.append(head,bar,o);
+}
+// Naming the source must not spoil a question still to come: hold it back for phrases later on this page or
+// on later pages of this surah. The results list names every one.
+const whole=e=>e.replaceChildren(...e.textContent.split(/(\S+-\S+)/).map((t,i)=>i%2?el('span','nb',t):t)); // a name never breaks at its hyphen
+const spoils=x=>Number.isInteger(x.s)?x.p>st.q[st.at][0]&&!!BY[x.s+':'+x.p]&&(x.s===who(st.q[st.at]).s||st.q.some(y=>y[0]===x.p)):x.ahead;
+function rule(b,x){ b.disabled=true; b.classList.add('no'); const w=el('small','',spoils(x)?'Not this one':from(x)); w.lang='en'; b.append(w); }
+function choose(x,b){
+  if(busy)return; const c=st.q[st.at], me=id(c), s=seg(c), [p,i]=c;
+  if(x!==s){ plans[st.at].out.add(x); rule(b,x); if(!st.missed.includes(me))st.missed.push(me); st.mix.push({p,i,t:x.t,f:from(x)}); st.streak=0; $('streak').hidden=true; save(); place(); return; }
+  busy=true; b.classList.add('right');
+  if(!st.missed.includes(me)){ st.streak++; st.top=Math.max(st.top,st.streak); const k=$('streak'); k.hidden=st.streak<2; k.lastChild.textContent=st.streak; k.classList.add('pop'); }
+  note(c,!st.missed.includes(me)); st.at++;
+  if(st.q[st.at]?.[0]!==p){ // page finished: a whole page counts towards its score, whichever round it was part of
+    const mine=st.q.filter(x=>x[0]===p&&x[1]), n=mine.length, ok=mine.filter(x=>!st.missed.includes(id(x))).length, r=rec(p);
+    if(n===asks(p).length){r.best=Math.max(r.best||0,ok/n);r.rounds=[...r.rounds,[Date.now(),ok,n]].slice(-60)} }
+  keep(); save();
+  document.querySelector('.bar i').style.width=st.at/st.q.length*100+'%';
+  if(i===0){ turnTo(p); drawPage(); document.querySelectorAll('.now').forEach(e=>e.classList.remove('now')); document.querySelectorAll('[data-s="0"]').forEach(e=>e.classList.add('new')); fit(); }
+  else document.querySelectorAll('.now').forEach(e=>{e.classList.remove('hid','now');e.classList.add('new')});
+  const hidden=left(), done=!SEGS.some((t,j)=>t.a===s.a&&AT[p][j].s===who(c).s&&hidden.has(j)), key=who(c).s+':'+s.a;
+  if(done){ // the whole ayah lights up
+    document.querySelectorAll(`[data-a="${key}"]`).forEach(e=>{if(!e.classList.contains('new'))e.classList.add('glow')});
+    const e=document.querySelector(`[data-m="${key}"]`); medal(e,s.a,who(c).s,hidden);
+  }
+  timer=setTimeout(()=>{busy=false;draw()},done||i===0?750:450);
+}
+function start(s){ clearTimeout(timer); busy=false; shown=-1; st=fresh(s.kind,s.q,s.span); prepare(); save(); go('quiz'); }
+function go(v){ view=v; draw(); }
+function draw(){ if(busy){clearTimeout(timer);busy=false} const c=st.q[st.at]||st.q.at(-1); turnTo(st.at<st.q.length&&c[1]===0?c[0]-1:c[0]); drawPage(); drawCard(); fit(); }
+
+/* Screens: surahs you know, then pages, then a moment to prepare, then the quiz */
+function show(v){ screen=v; for(const x of ['pick','mine','what','range','pages','prep'])$(x).hidden=x!==v; $('card').inert=$('mushaf').inert=v!=='quiz'; $('mushaf').style.visibility=$('card').style.visibility=v==='quiz'?'':'hidden';
+  if(v==='pages'){drawPages();$('pages').querySelector('.scroll').scrollTop=0} if(v==='what'){drawWhat();$('what').querySelector('.scroll').scrollTop=0} if(v==='range'){chosen=new Set([...chosen].filter(p=>GROUP[cur].ids.some(u=>PG[u].p===p&&has(u))));chosenS=new Set([...chosenS].filter(s=>GROUP[cur].s.includes(s)));if(by!=='p')by=GROUP[cur].s.length>1?'s':'a';drawRange();$('range').querySelector('.scroll').scrollTop=0;toJuz()} if(v==='mine'){startMine();drawMine();$('mlist').scrollTop=$('mayahs').scrollTop=0} if(v==='pick'){$('find').value='';undo=[];setMode('s')} }
+function stars(r){ const d=el('div','stars'); ROUND([r]).forEach(on=>d.append(svg(STAR,on?'on':''))); d.setAttribute('role','img'); d.setAttribute('aria-label',ROUND([r]).filter(Boolean).length+' of 3 stars'); return d; }
+const listed=a=>a.length<2?''+a[0]:a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const midway=p=>{const d=load(key(p));return d&&d.at>0&&d.q.length===asks(p).length&&d.q.every(x=>sure(who(x)))?d:null};
+const rangeLeft=()=>{const d=load(RANGE);return d&&d.at>0&&d.q.every(x=>sure(who(x))&&(x[1]||ended(x[0]-1)))?d:null};
+const called=(d,full)=>{if(d.span)return (d.span[0]===d.span[1]?`ayah ${d.span[0]}`:`ayahs ${d.span[0]} to ${d.span[1]}`)+(full?' of '+NAME(who(d.q[0]).s):'');if(d.nm)return d.nm.length<4?listed(d.nm.map(NAME)):`${d.nm.length} surahs`;const ps=[...new Set(d.q.map(x=>x[0]))];return ps.length===1?`page ${ps[0]}`:ps.at(-1)-ps[0]===ps.length-1?`pages ${ps[0]} to ${ps.at(-1)}`:`pages ${listed(ps)}`};
+function advise(){ // half-finished first, then whatever is most overdue, then new ground
+  const rg=rangeLeft(), of=p=>listed(namesOn(p))+'. '; if(rg)return [rg,`Finish ${called(rg,true)}`,(rg.span||rg.nm?'':GROUP[rg.g]?GROUP[rg.g].name+'. ':of(rg.q[0][0]))+`You have done ${rg.at} of ${rg.q.length} phrases.`,'Carry on'];
+  const ps=mineP(); let p=ps.find(midway);
+  if(p){const d=midway(p);return [p,`Finish page ${p}`,of(p)+`You have done ${d.at} of ${d.q.length} phrases.`,'Carry on']}
+  const by=ps.map(p=>[due(p),p]).filter(x=>x[0]!==null).sort((a,b)=>a[0]-b[0]), now=by.filter(x=>x[0]<=0).length;
+  if(now)return [by[0][1],`Page ${by[0][1]} is due`,of(by[0][1])+(now>1?`${now} pages are ready to revise today.`:'A good time to revise it, before it fades.'),'Revise it'];
+  p=ps.find(p=>due(p)===null); if(p)return [p,by.length?`Try page ${p} next`:`Start with page ${p}`,of(p)+(by.length?'Nothing is due today.':'A good place to begin.'),'Start'];
+  return [by[0][1],'All caught up',`Page ${by[0][1]} is next, in ${by[0][0]} ${by[0][0]===1?'day':'days'}.`,'Revise it early'];
+}
+let openP=null, opened='', allWeak=false; // in My progress: the juz' unfolded (0 for none), and in it the surah shown page by page, as "juz:surah"
+function drawPages(){
+  const [p0,h,tx,go0]=advise(); $('htitle').textContent=h; $('htext').textContent=tx; $('hgo').replaceChildren(svg('M7 4l13 8-13 8z'),el('span','',go0)); $('hgo').onclick=()=>typeof p0==='number'?open(p0):run(p0);
+  let streak=0, t=new Date(); if(!log.days[dayKey(t)])t.setDate(t.getDate()-1); while(log.days[dayKey(t)]){streak++;t.setDate(t.getDate()-1)}
+  $('run').hidden=!streak; $('run').replaceChildren(svg(FLAME),streak===1?'1 day in a row':`${streak} days in a row`);
+  const on=typeof p0==='number'?midway(p0):p0, more=mineP().filter(p=>p!==p0&&midway(p)).slice(0,2); $('hbar').hidden=!on; if(on)$('hbar').firstChild.style.width=on.at/on.q.length*100+'%';
+  $('also').replaceChildren(...more.map(p=>{const d=midway(p), li=el('li'), s=el('span','',`Page ${p}`), b=btn('Carry on',()=>open(p)); b.setAttribute('aria-label',`Carry on with page ${p}`); s.append(el('small','',`${listed(namesOn(p))}, ${d.at} of ${d.q.length} phrases done`)); li.append(s,b); return li}));
+  const w=$('weak'); w.textContent='';
+  for(const p of mineP()){ const {s:sn,a}=PG[UN[p][0]], j=rec(p).segs[names(p)[0]]; if(j&&shaky(j[1])&&sure(AT[p][0])&&ended(p-1)){ const li=el('li'), s=el('span','',`Join of pages ${p-1} and ${p}`), b=btn('Practise',()=>run(fresh('weak',[[p,0]]))); b.setAttribute('aria-label',`Practise the join of pages ${p-1} and ${p}`); s.append(el('small','',a===1?`Into ${NAME(sn)}`:`${NAME(sn)}, ayah ${a-1} into ayah ${a}`)); li.append(s,b); w.append(li); }
+    const k=weakOf(p); if(!k.length)continue; const ss=[...new Set(k.map(x=>AT[p][x[1]].s))], as=[...new Set(k.map(x=>AT[p][x[1]].a))], li=el('li'), s=el('span','',`Page ${p}`), b=btn(`Practise ${k.length}`,()=>run(fresh('weak',k.map(x=>[p,x[1]])))); b.setAttribute('aria-label',`Practise ${k.length} shaky phrases on page ${p}`); s.append(el('small','',ss.length>1?listed(ss.map(NAME)):NAME(ss[0])+(as.length>1?', ayahs ':', ayah ')+listed(as))); li.append(s,b); w.append(li); }
+  if(w.children.length>4&&!allWeak){ const n=w.children.length; while(w.children.length>3)w.lastChild.remove(); const li=el('li'), b=btn(`Show all ${n}`,()=>{allWeak=true;drawPages()},'plain'); b.id='wmore'; li.append(b); w.append(li); }
+  $('weakbox').hidden=!w.children.length;
+  $('change').textContent=known.size?'Change the surahs I know':'Add surahs I know';
+  // by juz', then its surahs, then the pages of one: every level folds the same way
+  const box=$('list'), by={}; for(const u of Object.keys(PG).map(Number))if(has(u)&&AT[PG[u].p].some((x,i)=>i&&x.u===u&&sure(x)))((by[juzOf(u)]??={})[PG[u].s]??=[]).push(u);
+  const js=Object.keys(by).map(Number); box.textContent=''; if(openP===null&&js.length===1)openP=js[0]; if(openP&&!by[openP])openP=0;
+  const fold=(to,cls,name,sub,ids,on,flip)=>{ let sh=0,so=0,all=0; for(const p of unitsOf(ids))AT[p].forEach((y,i)=>{if(!i||!ids.includes(y.u)||!sure(y))return;const x=rec(p).segs[names(p)[i]]?.[1];all++;if(x)shaky(x)?sh++:so++});
+    const sec=el('section',on?'open':''), h=btn('',()=>{flip();drawPages();box.querySelector(cls==='juz'?`[data-juz="${h.dataset.juz}"]`:`[data-s="${h.dataset.s}"]`)?.focus()},cls), strip=el('div','strip');
+    for(const [c,n] of [['solid',so],['shaky',sh]]){const i=el('i',c);i.style.width=n/all*100+'%';strip.append(i)} strip.setAttribute('role','img'); strip.setAttribute('aria-label',`${so} phrases solid, ${sh} shaky, ${all-so-sh} not tried`);
+    h.setAttribute('aria-expanded',on); h.append(el('b','',name),el('small','',sub),svg('M8 4l9 8-9 8z'),strip); sec.append(h); to.append(sec); return [sec,h]; };
+  for(const j of js){ const J=by[j], [jsec,jh]=fold(box,'juz',`Juz' ${j}`,'',Object.values(J).flat(),openP===j,()=>{openP=openP===j?0:j;opened=''}); jh.dataset.juz=j; if(openP!==j)continue;
+   for(const s of Object.keys(J).map(Number)){
+    const ps=J[s], at=j+':'+s, l=ps.flatMap(got), all=pagesIn(s).filter(u=>juzOf(u)===j), sub=(OF.s[s].length>1||ps.some(partly))&&runs(l).length<3?'Ayahs '+dash(l):ps.length<all.length||ps.some(partly)?'Part of it':'';
+    const [sec,h]=fold(jsec,'surah',NAME(s),sub,ps,opened===at,()=>{opened=opened===at?'':at}); h.dataset.s=s; if(opened!==at)continue;
+    const u=el('ul'), key=el('div','legend'); for(const [c,n] of [['solid','Solid'],['shaky','Shaky'],['','Not tried yet']]){const x=el('span');x.append(el('i',c),n);key.append(x)} sec.append(key,u);
+    for(const {p,sub,w:words} of rows(s,ps).filter(x=>asks(x.p).length)){
+      const d=midway(p), r=rec(p), k=due(p), li=el('li'), x=btn('',()=>open(p)), q=el('q','',words), strip=el('div','strip'); li.dataset.p=p; q.lang='ar'; let sh=0,so=0;
+      for(const i of asks(p)){const h=r.segs[names(p)[i]]?.[1], c=!h?'':shaky(h)?(sh++,'shaky'):(so++,'solid');strip.append(el('i',c))} strip.setAttribute('role','img'); strip.setAttribute('aria-label',`${so} solid, ${sh} shaky, ${asks(p).length-so-sh} not tried`);
+      x.append(el('b','',p),q,el('small','',sub+(namesOn(p).length>1?', with '+listed(namesOn(p).filter(n=>n!==NAME(s))):'')+(d?`, ${d.at} of ${d.q.length} done`:k===null?'':k<=0?', due now':`, in ${k} ${k===1?'day':'days'}`)),stars(bestOf(p)),strip); li.append(x); u.append(li);
+    }
+    if(rows(s).length>1)sec.append(btn('Change what I know',()=>{cur=s;after='pages';show('mine')},'plain mchange'));
+  }}
+  $('sure').hidden=true; $('reset').hidden=false; said();
+}
+const next=()=>{const n=mineP().find(p=>p>page);n?open(n):show('pages')};
+const face=(name,url)=>[...document.fonts].some(f=>f.family===name)?Promise.resolve():fetch(url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>new FontFace(name,b).load()).then(f=>{document.fonts.add(f)});
+const open=p=>run(midway(p)||fresh('page',wholePage(p)));
+async function run(round){
+  const need=[...new Set(round.q.flatMap(([p,i])=>i?[p]:[p-1,p]))], t0=Date.now(), jobs=[face('hafs','fonts/hafs.woff2'),document.fonts.load('20px bas','ﭑ')]; let n=0;
+  $('pbar').style.width='0'; $('ptitle').textContent=`Preparing ${called(round,true)}`; const sl=[...new Set(round.q.map(x=>who(x).s))], sn=sl.length===1?NAME(sl[0]):'these surahs', others=mySurahs().filter(x=>!sl.includes(x)).length;
+  $('ptext').textContent=others?`Finding similar phrases in ${sn} and the other ${others===1?'surah':'surahs'} you know.`:`Finding similar phrases in ${sn}.`; show('prep');
+  for(const p of need)jobs.push(face('p'+p,`fonts/${p}.woff2`),DATA[p]?Promise.resolve():fetch(`pages/${p}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{DATA[p]=d}));
+  try{
+    await Promise.all(jobs.map(x=>x.then(()=>{$('pbar').style.width=++n/jobs.length*100+'%'})));
+    st=round; shown=-1; prepare();
+    await new Promise(r=>setTimeout(r,Math.max(0,900-(Date.now()-t0))));
+    if(screen!=='prep')return;
+    show('quiz'); go('quiz');
+  }catch{ $('ptitle').textContent='That did not load'; $('ptext').textContent='Check your connection and try again.'; const b=btn('Back to home',()=>{b.remove();home()},'link'); $('prep').append(b); }
+}
+
+/* What would you like to revise? First the surah, from the ones the reader listed, then pages or ayahs of it. */
+let after='pages', by='p', chosen=new Set(), chosenS=new Set();
+// one row for each page of a group: what it holds, how it opens
+const rows=(g,ids0)=>unitsOf(ids0||GROUP[g].ids).map(p=>{const ids=(ids0||GROUP[g].ids).filter(u=>PG[u].p===p), x=PG[ids[0]], l=u=>ids0?got(u):ayahs(u); // with ids0, only what is known of them
+  return {p,ids,j:x.j,w:x.w,sub:GROUP[g].s.length>1?ids.map(u=>NAME(PG[u].s)+(ids0&&partly(u)?' '+dash(got(u)):'')).join(', '):(l(x.id).length===1?'Ayah ':'Ayahs ')+dash(l(x.id))}});
+// "Ayahs 1–31 known" for a surah known by the ayah, else ''
+const byAyah=us=>{if(!us.some(partly))return '';const l=us.filter(has).flatMap(got);return runs(l).length<3?`${l.length===1?'Ayah':'Ayahs'} ${dash(l)} known`:`${l.length} of ${us.flatMap(ayahs).length} ayahs known`};
+let aim=0, openJ=null; // aim: the juz' a surah was opened from; openJ: the juz' unfolded in the list, 0 for none
+function revise(n,j=0){
+  const G=GROUP[n], many=G.s.length>1, one=!many&&G.ids.length===1; aim=many||new Set(G.ids.map(u=>PG[u].j)).size<2?0:j;
+  if(cur!==n){cur=n;by=many?'s':one?'a':'p';chosen=new Set();chosenS=new Set();$('afrom').textContent=$('ato').textContent=''}
+  if(many||homeOf(n)!==n||one){ asked.add(many?n:homeOf(n)); jot(); } // ticked surah by surah already
+  if(one&&got(G.ids[0]).length<12){ const u=G.ids[0], q=gather([u]); if(q.length)return UN[PG[u].p].length===1?open(PG[u].p):run(Object.assign(fresh('range',q),{g:n,nm:[n]})); } // too short to need a choice
+  if(many||homeOf(n)!==n||one||asked.has(n))return show('range'); after='range'; show('mine');
+}
+// by juz', then the surahs in it: only what the reader said they know
+const juzOf=u=>PARTS[PG[u].part].j;
+function drawWhat(){
+  const list=$('wlist'), J={}, at=j=>J[j]??={us:[],soon:[]}; list.textContent='';
+  for(const u of Object.keys(PG).map(Number))if(has(u))at(juzOf(u)).us.push(u);
+  for(const i of known)if(!partPages(i).length)at(PARTS[i].j).soon.push(PARTS[i].s);
+  const js=Object.keys(J).map(Number), ready=js.filter(j=>J[j].us.length), later=js.filter(j=>!J[j].us.length), names=l=>l.length<3?listed(l.map(NAME)):`${NAME(l[0])}, ${NAME(l[1])} and more`;
+  if(ready.length===1&&openJ===null)openJ=ready[0];
+  for(const j of ready){
+    const {us,soon}=J[j], ss=[...new Set(us.map(u=>PG[u].s))].sort((a,b)=>a-b), on=openJ===j, li=el('li',on?'open':''), h=btn('',()=>{openJ=on?0:j;drawWhat();$('wlist').querySelector(`[data-j="${j}"]`).focus()},'jz'); h.dataset.j=j; h.setAttribute('aria-expanded',on);
+    h.append(el('b','',`Juz' ${j}`),el('small','',names(ss)),svg('M8 4l9 8-9 8z')); li.append(h); list.append(li); if(!on)continue;
+    const u=el('ul','sub'), row=(n,sub,fn)=>{const l=el('li'), x=fn?btn('',fn):el('div'); x.append(el('b','',n),el('small','',sub)); l.append(x); u.append(l); return x}; li.append(u);
+    if(GROUP['j'+j]&&ss.length>1)row('Several together','Surahs or pages',()=>revise('j'+j)).dataset.g='j'+j;
+    for(const s of ss){ const mine=us.filter(u=>PG[u].s===s), all=pagesIn(s).filter(u=>juzOf(u)===j), split=OF.s[s].length>1||mine.some(partly), p=mine.map(u=>PG[u].p).sort((a,b)=>a-b);
+      row(NAME(s),split?'Ayahs '+dash(mine.flatMap(got)):mine.length<all.length?`${mine.length} of ${all.length} pages`:p.length===1?`Page ${p[0]}`:`Pages ${p[0]}–${p.at(-1)}`,()=>revise(s,j)).dataset.s=s; }
+    for(const s of soon)row(NAME(s),'Coming soon');
+  }
+  for(const j of later){ const li=el('li'), d=el('div'); d.append(el('b','',`Juz' ${j}`),el('small','',names(J[j].soon)+', coming soon')); li.append(d); list.append(li); }
+  const soon=js.some(j=>J[j].soon.length);
+  $('wnote').textContent=ready.length?soon?'Phrases from surahs that are coming soon are already used as wrong options.':'':`${soon?'None of your surahs are ready yet':'You have not chosen any surahs yet'}. Ready so far: ${listed(READY.map(g=>GROUP[g].name))}.`;
+  whole($('wnote')); $('wchange').textContent=js.length?'Change my surahs':'Choose surahs I know';
+}
+// a list of pages to tick, under a heading for each juz' when there is more than one
+function ticks(u,ps,pre,set,then,part){ // part: says what is known of a page that is not ticked, if anything
+  u.textContent=''; const js=[...new Set(ps.map(x=>x.j))];
+  for(const j of js){ const mine=ps.filter(x=>x.j===j), boxes=[]; let b;
+    const say=()=>{if(b)b.textContent=mine.every(x=>set.has(x.p))?'Clear':'Select all'};
+    if(js.length>1){ const h=el('li','juzh',`Juz' ${j}`); h.dataset.j=j; b=btn('',()=>{const on=!mine.every(x=>set.has(x.p));mine.forEach((x,i)=>{on?set.add(x.p):set.delete(x.p);boxes[i].checked=on});say();then()}); b.setAttribute('aria-label',`All pages of juz' ${j}`); h.append(b); u.append(h); }
+    for(const {p,ids,sub,w} of mine){ const li=el('li'), l=el('label'), c=el('input'), d=el('div'), q=el('q','',w); q.lang='ar'; c.type='checkbox'; c.id=pre+p; c.checked=set.has(p); const half=!c.checked&&part?.(ids), t=el('small','',half?`${sub} (${half})`:sub); c.indeterminate=!!half; c.onchange=()=>{c.checked?set.add(p):set.delete(p);t.textContent=sub;say();then()}; d.append(el('b','',`Page ${p}`),t); if(ids.length>1)d.className='many'; l.append(c,d,q); li.append(l); u.append(li); boxes.push(c); }
+    say(); }
+}
+const pages2=(s,gs,ph)=>{ s.textContent=''; if(ph){const o=el('option','',ph);o.value='';s.append(o)} for(const [p,l] of gs){const g=el('optgroup');g.label='Page '+p;for(const a of l){const o=el('option','','Ayah '+a);o.value=a;g.append(o)}s.append(g)} }; // ayahs to choose from, page by page
+function toJuz(){ // a surah in several juz' opens at the one it was chosen from
+  if(!aim)return; const u=mineOf(cur).find(u=>PG[u].j===aim), h=$('rlist').querySelector(`[data-j="${aim}"]`); aim=0; if(!u)return;
+  $('afrom').value=got(u)[0]; $('ato').value=got(u).at(-1); rangeText(); if(h&&by==='p')h.scrollIntoView();
+}
+function drawRange(){
+  const G=GROUP[cur], many=G.s.length>1, ps=mineOf(cur).map(u=>PG[u]); $('rname').textContent=G.name+'?'; document.querySelectorAll('#by button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===by);b.hidden=b.dataset.m===(many?'a':'s')}); $('rpages').hidden=by!=='p'; $('rayahs').hidden=by!=='a'; $('rsurahs').hidden=by!=='s';
+  ticks($('rlist'),rows(cur,mineOf(cur)),'r',chosen,rangeText);
+  if(many){ const u=$('slist'); u.textContent=''; for(const s of G.s){ const us=pagesIn(s); if(!us.some(has))continue; const li=el('li'), l=el('label'), c=el('input'), d=el('div'), q=el('q','',PG[us[0]].w), a=PG[us[0]].p, z=PG[us.at(-1)].p; q.lang='ar'; c.type='checkbox'; c.id='u'+s; c.checked=chosenS.has(s); c.onchange=()=>{c.checked?chosenS.add(s):chosenS.delete(s);rangeText()}; d.append(el('b','',NAME(s)),el('small','',byAyah(us)||(a===z?`Page ${a}`:`Pages ${a}–${z}`))); l.append(c,d,q); li.append(l); u.append(li); } return rangeText(); }
+  const gs=ps.map(x=>[x.p,got(x.id)]), first=gs[0][1];
+  for(const [k,def] of [['afrom',first[0]],['ato',first.at(-1)]]){ const s=$(k), was=+s.value; pages2(s,gs); s.value=gs.some(x=>x[1].includes(was))?was:def; }
+  if(+$('ato').value<+$('afrom').value)$('ato').value=$('afrom').value;
+  rangeText();
+}
+function picks(){ // the round the reader has described, or null
+  const ids=mineOf(cur), G=GROUP[cur], round=(l,ok,span,nm)=>{const q=gather(l,ok);return q.length?Object.assign(fresh('range',q,span),{g:cur},nm&&{nm}):null};
+  if(by==='p'){const l=ids.filter(u=>chosen.has(PG[u].p)), c=unitsOf(l);return !c.length?null:c.length===1&&UN[c[0]].filter(has).every(u=>l.includes(u))?midway(c[0])||fresh('page',wholePage(c[0])):round(l)}
+  if(by==='s')return chosenS.size?round(ids.filter(u=>chosenS.has(PG[u].s)),undefined,undefined,G.s.filter(s=>chosenS.has(s))):null;
+  const a=+$('afrom').value, z=+$('ato').value; return round(ids,x=>x.a>=a&&x.a<=z,[a,z]);
+}
+function rangeText(){
+  const s=picks(), b=$('rgo'), n=s?s.q.length:0, j=s?joins(s.q):0, note=$('rnote'); b.disabled=!s;
+  b.textContent=s?`Revise ${called(s)}`:by==='p'?'Choose at least one page':by==='s'?'Choose at least one surah':'Choose more than the opening phrase';
+  const skip=by==='a'?GROUP[cur].ids.filter(p=>!has(p)&&PG[p].z>=+$('afrom').value&&PG[p].a<=+$('ato').value).map(u=>PG[u].p):[], gap=by==='a'?GROUP[cur].ids.filter(partly).flatMap(u=>ayahs(u).filter(a=>!kn(u,a)&&a>=+$('afrom').value&&a<=+$('ato').value)):[];
+  if(gap.length)gap.push(...GROUP[cur].ids.filter(u=>skip.includes(PG[u].p)).flatMap(ayahs).filter(a=>a>=+$('afrom').value&&a<=+$('ato').value));
+  note.textContent=(s?`${n} ${n===1?'phrase':'phrases'}`+(j?`, including ${j} page ${j===1?'join':'joins'}. `:'. '):'')+(gap.length?`Skips ${gap.length===1?'ayah':'ayahs'} ${dash(gap)}, which you have not marked as known.`:skip.length?`Skips ${skip.length===1?'page':'pages'} ${listed(skip)}, which you have not marked as known.`:by==='p'&&!j?'Choose pages in a row to be tested on the joins between them.':'');
+  $('rall').textContent=chosen.size===unitsOf(mineOf(cur)).length?'Clear':'Select all';
+  whole($('rgo'));
+}
+/* Picker: one ribbon wound into a spiral, by surah or by juz', filled by going round it. Tap a section to add or remove
+   it. Drag from an empty section to add, or from a filled one to remove. The handle works like a slider: forwards adds,
+   back removes. The angle is followed rather than the distance from the centre, so a finger can cut corners. */
+const snap=(k=new Set(known))=>({k,p:new Set(pages),s:new Map(some)});
+let head=null, undo=[], drag=null, mode='s'; const WHEELS={};
+function spiral(k,N){
+  const R0=162, R1=80, W=22, END=2.5*2*Math.PI, S=3000, len=[0], rad=t=>R0-(R0-R1)*t/END; for(let i=1;i<=S;i++)len.push(len[i-1]+rad(END*i/S)*END/S);
+  const L=len[S], tAt=g=>{let a=0,b=S;while(b-a>1){const m=a+b>>1;len[m]<=g?a=m:b=m}return END*(a+(g-len[a])/(len[b]-len[a]))/S}, xy=t=>[180+rad(t)*Math.sin(t),180-rad(t)*Math.cos(t)];
+  const NS='http://www.w3.org/2000/svg', mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const g=mk('svg',{viewBox:'0 0 360 360',role:'img','aria-label':(k==='s'?'All 114 surahs along a spiral, from Al-Fatihah on the outside to An-Nas in the middle.':"The 30 juz' along a spiral.")+' The List button gives the same choices as tick boxes.'}); g.setAttribute('hidden',''); $('wheel').prepend(g);
+  const line=(a,b)=>{let d='';const n=Math.max(2,Math.ceil((b-a)/3));for(let i=0;i<=n;i++){const [x,y]=xy(tAt(a+(b-a)*i/n));d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return d};
+  // long surahs get a longer piece, so the juz' that start inside them have room to show
+  const wt=n=>k==='s'?1+.6*(OF.s[n].length-1):1, cum=[0]; for(let n=1;n<=N;n++)cum.push(cum[n-1]+wt(n)); const at=n=>L*cum[n]/cum[N];
+  const secAt=t=>{const f=Math.max(0,Math.min(S-1,t/END*S)), i=Math.min(S-1,Math.floor(f)), l=len[i]+(len[i+1]-len[i])*(f-i); let n=1; while(n<N&&at(n)<=l)n++; return n};
+  const secs=[], bars=[], tags=[], pol=(t,q)=>[180+q*Math.sin(t),180-q*Math.cos(t)];
+  for(let n=1;n<=N;n++){ const a=at(n-1), b=at(n), u=OF[k][n], e=mk('g',{'data-k':k+n}), g0=k==='j'?1.4:.4, t=tAt((a+b)/2);
+    e.append(mk('path',{d:line(a+g0,b-g0),class:'base'}));
+    u.forEach((i,m)=>{ const x=a+(b-a)*m/u.length, y=a+(b-a)*(m+1)/u.length; e.append(mk('path',{d:line(x+(m?0:g0),y-(m===u.length-1?g0:0)),class:'fill','data-i':i})); if(k==='s'&&(i===0||PARTS[i-1].j!==PARTS[i].j))bars.push([PARTS[i].j,x]); });
+    g.append(e); secs.push({e,t,u:[...e.querySelectorAll('.fill')]}); if(k==='j'){const [x,y]=xy(t),m=mk('text',{x,y});m.textContent=n;e.append(m)} }
+  for(const [j,l] of bars){ const t=tAt(l), o=tAt(Math.min(L,l+5)), [x1,y1]=pol(t,rad(t)-W/2-.5), [x2,y2]=pol(t,rad(t)+W/2+.5), [x,y]=pol(o,rad(o)+W/2+6.2), m=mk('text',{x,y,class:'juz','data-j':j}); m.textContent=j;
+    if(j>1)g.append(mk('path',{d:`M${x1} ${y1}L${x2} ${y2}`,class:'split'})); tags.push(m); if(j===1){const w=mk('text',{x:x-7,y,class:'juz word'});w.textContent="Juz'";tags.push(w)} }
+  const knob=mk('circle',{r:11.5,class:'knob'}); g.append(knob,...tags);
+  const pt=e=>{const m=g.getScreenCTM();return [(e.clientX-m.e)/m.a-180,(e.clientY-m.f)/m.d-180]}, ang=([x,y])=>Math.atan2(x,-y);
+  g.onpointerdown=e=>{ if(drag||e.button)return; const p=pt(e), d=Math.hypot(...p), a=(ang(p)+2*Math.PI)%(2*Math.PI); let t=null, off=22; for(let i=0;i<3;i++){const q=a+i*2*Math.PI, o=Math.abs(rad(q)-d);if(q<END+.25&&o<off){off=o;t=Math.min(q,END)}} if(t===null&&a>6&&Math.abs(R0-d)<22)t=0; if(t===null)return;
+    const n=secAt(t);
+    const h=head||1, kn=xy(secs[h-1].t), onKnob=head&&state(k,h)==='on'&&Math.hypot(kn[0]-180-p[0],kn[1]-180-p[1])<18;
+    try{g.setPointerCapture(e.pointerId)}catch{} const from=onKnob?h:n; drag={id:e.pointerId,k,from,to:from,tap:n,knob:onKnob,add:state(k,from)!=='on',was:new Set(known),t:onKnob?secs[h-1].t:t,a:ang(p),moved:false,x:e.clientX,y:e.clientY}; if(!onKnob)paint(); };
+  g.onpointermove=e=>{ if(!drag||e.pointerId!==drag.id)return; if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return; const p=pt(e); if(Math.hypot(...p)<22)return; drag.moved=true;
+    let d=(ang(p)-drag.a)%(2*Math.PI); if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI; drag.a=ang(p); drag.t+=d; const n=secAt(drag.t); if(n!==drag.to){drag.to=n;paint()} };
+  g.onpointerup=g.onpointercancel=e=>{ if(!drag||e.pointerId!==drag.id)return; if(drag.knob&&!drag.moved){drag.knob=false;drag.from=drag.to=drag.tap;drag.add=state(k,drag.tap)!=='on';paint()} undo.push(snap(drag.was)); drag=null; tally(true); };
+  WHEELS[k]={secs,g,put:n=>{const [x,y]=xy(secs[n-1].t);knob.setAttribute('cx',x);knob.setAttribute('cy',y)}};
+}
+spiral('s',114); spiral('j',30);
+const setAll=(k,n,on)=>OF[k][n].forEach(i=>on?known.add(i):known.delete(i));
+function paint(){ const {from,to,knob}=drag, a=Math.min(from,to), z=Math.max(from,to), back=knob&&to<from; known=new Set(drag.was); for(let n=back?a+1:a;n<=z;n++)setAll(drag.k,n,knob?!back:drag.add); head=to; wheel(); }
+const span=n=>{const u=OF.j[n], a=PARTS[u[0]], z=PARTS[u.at(-1)], nx=PARTS[u.at(-1)+1], end=nx?.s===z.s?' '+(nx.a-1):''; return a===z?`${SURAHS[a.s-1]} ${a.a} to ${nx.a-1}`:`${SURAHS[a.s-1]}${a.a>1?' '+a.a:''} to ${SURAHS[z.s-1]}${end}`};
+const juzText=n=>{const u=OF.s[n], a=PARTS[u[0]].j, z=PARTS[u.at(-1)].j; return `Juz' ${a}${a===z?'':z===a+1?' and '+z:' to '+z}`};
+/* Which pages of the surah do you know? Asked after the surahs, since a surah is often only part learnt. All its pages
+   and the surah chosen on the spiral always mean the same thing. */
+/* `draft` holds the ayahs ticked so far, as "surah:ayah". Ticking a page and choosing ayahs both change it, so either view shows the other's choice. */
+let draft=new Set(), picked=new Set(), how='p', ms=0, parts=[];
+const at=(u,a)=>PG[u].s+':'+a, inDraft=u=>ayahs(u).filter(a=>draft.has(at(u,a))), put=(u,on)=>{for(const a of ayahs(u))on?draft.add(at(u,a)):draft.delete(at(u,a))}, draftOf=s=>pagesIn(s).flatMap(inDraft), fullPages=()=>new Set(rows(cur).filter(x=>x.ids.every(u=>inDraft(u).length===ayahs(u).length)).map(x=>x.p));
+function startMine(){ const G=GROUP[cur]; draft=new Set(); for(const u of G.ids)for(const a of got(u))draft.add(at(u,a));
+  if(G.ids.some(partly))how='a'; ms=G.s.find(s=>pagesIn(s).some(partly))||G.s.find(s=>draftOf(s).length)||G.s[0]; loadParts(); }
+const loadParts=()=>{parts=runs(draftOf(ms));if(!parts.length)parts=[[1,'']]}; // most people start from the first ayah
+function saveParts(){ for(const u of pagesIn(ms))for(const a of ayahs(u))parts.some(([x,z])=>x!==''&&z!==''&&a>=x&&a<=z)?draft.add(at(u,a)):draft.delete(at(u,a)); surahNames(); mineText(); }
+const surahNames=()=>{for(const o of $('msurah').options){const s=+o.value, n=draftOf(s);o.textContent=NAME(s)+(!n.length?'':n.length===pagesIn(s).flatMap(ayahs).length?', all':', '+dash(n))}};
+function drawParts(){
+  const G=GROUP[cur], S=$('msurah'), gs=pagesIn(ms).map(u=>[PG[u].p,ayahs(u)]), box=$('mparts'); $('mpick').hidden=G.s.length<2; box.textContent='';
+  S.replaceChildren(...G.s.map(s=>{const o=el('option');o.value=s;return o})); surahNames(); S.value=ms;
+  parts.forEach((t,i)=>{ const d=el('div','part'), sel=['From','To'].map((n,k)=>{ const l=el('label','',n), s=el('select'); s.id=(k?'mto':'mfrom')+i; pages2(s,gs,'Choose'); s.value=t[k]; s.onchange=()=>{t[k]=s.value===''?'':+s.value; if(t[0]!==''&&t[1]!==''&&t[1]<t[0]){t[1-k]=t[k];sel[1-k].value=t[k]} saveParts()}; l.append(s); d.append(l); return s; });
+    if(parts.length>1){ const x=btn('',()=>{parts.splice(i,1);saveParts();drawParts()},'plain'); x.setAttribute('aria-label','Remove this part'); x.append(svg('M6 6l12 12M18 6L6 18')); d.append(x); } box.append(d); });
+}
+
+const home=()=>show(asked.size&&mineP().length?'pages':'what');
+function drawMine(){
+  const a=how==='a'; $('mname').textContent=GROUP[cur].name; $('mwhat').textContent=a?'ayahs':'pages'; $('mlist').hidden=a; $('mayahs').hidden=!a; document.querySelectorAll('#how button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===how));
+  if(a)drawParts(); else{ picked=fullPages(); ticks($('mlist'),rows(cur),'m',picked,()=>{const was=fullPages();for(const x of rows(cur))if(picked.has(x.p)!==was.has(x.p)||!picked.has(x.p)&&!$('m'+x.p).indeterminate)x.ids.forEach(u=>put(u,picked.has(x.p)));mineText()},ids=>{const l=ids.filter(u=>inDraft(u).length);return !l.length?'':ids.length>1?'part known':`${dash(l.flatMap(inDraft))} known`}); }
+  mineText();
+}
+function mineText(){
+  const G=GROUP[cur], n=draft.size, all=n===G.ids.flatMap(ayahs).length, ps=rows(cur).filter(x=>x.ids.some(u=>inDraft(u).length)).length, S=G.s.filter(s=>draftOf(s).length), l=S.length===1?draftOf(S[0]):[], R=runs(l), of=G.s.length>1?' of '+NAME(S[0]):'';
+  const none=mineP().some(p=>UN[p].some(u=>has(u)&&!G.ids.includes(u))), ask=G.ids.some(u=>AT[PG[u].p].some((x,i)=>i&&x.u===u&&draft.has(at(u,x.a)))), open=how==='a'&&parts.some(t=>(t[0]==='')!==(t[1]===''))&&parts.length>1;
+  $('mdone').textContent=all?`Continue with all of ${G.name}`:n&&!ask?'Choose a few more ayahs':open?'Finish the last part, or remove it':!n?none?'Continue with none':how==='a'?'Choose where you know up to':'Choose at least one page':how==='p'?`Continue with ${ps} ${ps===1?'page':'pages'}`:S.length>1?`Continue with ${S.length} surahs`:R.length===1?`Continue with ${R[0][0]===R[0][1]?'ayah '+R[0][0]:`ayahs ${R[0][0]} to ${R[0][1]}`}${of}`:`Continue with ${n} ayahs${of}`;
+  $('mdone').disabled=n?!ask||open:!none; $('mall').textContent=all?'Clear':'Select all'; whole($('mdone')); $('madd').disabled=parts.some(t=>t[0]===''||t[1]==='')||draftOf(ms).length===pagesIn(ms).flatMap(ayahs).length;
+  const us=pagesIn(ms), f=us.filter(u=>inDraft(u).length===ayahs(u).length).map(u=>PG[u].p), h=us.filter(u=>inDraft(u).length&&!f.includes(PG[u].p)).map(u=>PG[u].p), say=(l,w)=>`${w}${l.length===1?'page':'pages'} ${listed(runs(l).map(([a,z])=>a===z?a:z===a+1?`${a} and ${z}`:`${a} to ${z}`))}`; // tells someone who thinks in ayahs which pages those are
+  const t=[f.length&&say(f,''),h.length&&say(h,'part of ')].filter(Boolean).join(', and '); $('mnote').textContent=t?`That is ${t}.`:'';
+}
+const TICK={on:'chosen',part:'partly chosen','':'not chosen'};
+function wheel(){
+  const w=WHEELS[mode], n=mySurahs().length;
+  if(w){ w.secs.forEach(({e,u},i)=>{const c=state(mode,i+1);e.classList.toggle('on',c==='on');e.classList.toggle('part',c==='part');u.forEach(f=>f.classList.toggle('in',known.has(+f.dataset.i)))}); w.put(head||1);
+    $('nname').textContent=!head?'Swipe round':mode==='s'?SURAHS[head-1]:`Juz' ${head}`;
+    $('njuz').textContent=!head?n?'to change what you know':"to choose what you know":mode==='s'?`Surah ${head}\n${juzText(head)}`:span(head);
+    $('nstate').textContent=!head?'':mode==='s'&&BOOK[head]&&state('s',head)!=='on'&&OF.s[head].every(i=>partPages(i).length)&&pagesIn(head).some(has)?byAyah(pagesIn(head))||`${pagesIn(head).filter(has).length} of ${BOOK[head].length} pages`:TICK[state(mode,head)]; $('nstate').className=head?state(mode,head):''; }
+  $('done').textContent=n?'Continue':'Continue without any'; $('undo').disabled=!undo.length;
+}
+function setMode(m){ mode=m; head=null; const l=m==='l'; $('wheel').hidden=l; for(const k in WHEELS)WHEELS[k].g.toggleAttribute('hidden',k!==m); $('find').hidden=$('all').hidden=!l; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m)); drawPick(); $('all').scrollTop=0; }
+function drawPick(){
+  const q=$('find').value.toLowerCase().replace(/[^a-z0-9]/g,''), u=$('all'); u.textContent='';
+  if(mode==='l')SURAHS.forEach((name,i)=>{ const n=i+1; if(q&&String(n)!==q&&!name.toLowerCase().replace(/[^a-z]/g,'').includes(q))return;
+    const li=el('li'), l=el('label'), c=el('input'), b=el('b'); c.type='checkbox'; c.id='s'+n; c.checked=state('s',n)==='on'; c.indeterminate=state('s',n)==='part'; c.onchange=()=>{undo.push(snap());setAll('s',n,c.checked);tally(true)};
+    b.append(el('span','',n+' '),name); l.append(c,b,el('small','',juzText(n))); li.append(l); u.append(li); });
+  if(mode==='l'&&!u.children.length)u.append(el('li','','No surah by that name.'));
+  wheel();
+}
+const tidy=()=>{for(const u of [...pages])if(known.has(PG[u].part)){pages.delete(u);some.delete(u)}}; // a part ticked whole needs no single pages
+function tally(changed){ tidy(); jot(); if(changed){write(KT,Date.now());sync()} wheel(); }
+const bulk=f=>()=>{undo.push(snap());f();head=null;tally(true);drawPick()};
+$('quick').append(btn('Select all',bulk(()=>PARTS.forEach((_,i)=>known.add(i)))),btn('Clear',bulk(()=>{known.clear();pages.clear();some.clear()})));
+{const b=btn('Undo',()=>{const k=undo.pop();if(!k)return;known=k.k;pages=k.p;some=k.s;head=null;tally(true);drawPick()});b.id='undo';$('quick').append(b)}
+for(const [m,l] of [['s','By surah'],['j',"By juz'"],['l','List']]){const b=btn(l,()=>setMode(m));b.dataset.m=m;$('modes').append(b)}
+$('find').oninput=drawPick; $('change').onclick=()=>show('pick'); $('choose').onclick=()=>show('what');
+$('wback').onclick=()=>show(asked.size&&mineP().length?'pages':'pick'); $('wchange').onclick=()=>show('pick'); $('rback').onclick=()=>show('what'); $('rmine').onclick=()=>{after='range';show('mine')};
+for(const [m,l] of [['s','By surah'],['p','By page'],['a','By ayah']]){const b=btn(l,()=>{by=m;drawRange()});b.dataset.m=m;$('by').append(b)}
+$('rall').onclick=()=>{chosen=new Set(chosen.size===unitsOf(mineOf(cur)).length?[]:unitsOf(mineOf(cur)));drawRange()}; $('afrom').onchange=()=>{if(+$('ato').value<+$('afrom').value)$('ato').value=$('afrom').value;rangeText()}; $('ato').onchange=()=>{if(+$('ato').value<+$('afrom').value)$('afrom').value=$('ato').value;rangeText()};
+$('rgo').onclick=()=>{const s=picks();if(s)run(s)};
+$('mall').onclick=()=>{const on=draft.size!==GROUP[cur].ids.flatMap(ayahs).length;GROUP[cur].ids.forEach(u=>put(u,on));loadParts();drawMine()}; for(const [m,l] of [['p','By page'],['a','By ayah']]){const b=btn(l,()=>{how=m;loadParts();drawMine()});b.dataset.m=m;$('how').append(b)} $('madd').onclick=()=>{parts.push(['','']);drawParts();mineText();$('mfrom'+(parts.length-1)).focus()}; $('msurah').onchange=()=>{ms=+$('msurah').value;loadParts();drawParts();mineText()};
+$('mdone').onclick=()=>{mark(GROUP[cur].ids,(u,a)=>draft.has(at(u,a)));if(GROUP[cur].s.length<2)by=how; asked.add(cur);jot();tally(true);after==='pages'?home():show(mineOf(cur).length?'range':'what');after='pages'};
+const ask=on=>{$('sure').hidden=!on;$('reset').hidden=on;if(on)$('sure').scrollIntoView({block:'end'})};
+$('reset').onclick=()=>ask(true); $('nowipe').onclick=()=>ask(false);
+$('wipe').onclick=()=>{const t=Date.now();wipe(t);write(KT,t);write(LOG,log);ask(false);show('pick');sync(0)}; $('done').onclick=()=>{ write(SEEN,1); tidy(); jot(); home(); };
+
+addEventListener('keydown',e=>{ if(screen!=='quiz'||e.metaKey||e.ctrlKey||e.altKey)return; const b=document.querySelectorAll('.opt')[+e.key-1]; if(b&&!b.disabled)b.click() });
+function boot(d){
+  known=dec(read(KNOWN)); pages=readPages(read(KP)); some=readSome(read(KA)); asked=readAsked(read(ASKED),read(KP)); settle();
+  face('hafs','fonts/hafs.woff2').catch(()=>{}); connect();
+  const back=d?.screen==='quiz'&&d.slot&&load(d.slot); if(back)run(back); else d?.screen==='pages'||read(SEEN)?home():show('pick');
+  const ro=new ResizeObserver(()=>{if(screen==='quiz')fit()}); ro.observe($('app'));
+}
+const hot=window.claude?.hot; hot?.snapshot?.(()=>({screen,slot:st&&slotOf(st)}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
