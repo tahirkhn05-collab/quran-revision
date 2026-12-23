@@ -30,6 +30,7 @@ h1{font:inherit;margin:0}
 /* marks reach outside a word's own box, so highlights are painted behind all the words, never over a neighbour's kasra or fatha */
 #lines{isolation:isolate}.now,.new,.glow{position:relative}.now::before,.new::before,.glow::before{content:"";position:absolute;inset:0;z-index:-1}
 .now::before{background:var(--slot);box-shadow:0 0 0 .6px var(--slot)}
+.rest{position:relative}.rest::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--slot);opacity:.42}#ask small{display:block;font-size:15px;font-weight:600;line-height:1.3;margin-top:1px}
 .new{color:var(--good)}.new::before{background:var(--goodbg);box-shadow:0 0 0 .6px var(--goodbg)}
 .glow{animation:ink .75s both}.glow::before{animation:glow .75s both}
 @keyframes ink{35%,70%{color:var(--good)}}@keyframes glow{0%,100%{background:transparent}35%,70%{background:var(--goodbg)}}
@@ -155,7 +156,7 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
 #look{background:var(--track)}#look button{min-height:48px}#look [aria-pressed=true]{background:var(--card);color:var(--on)}#sync{font-size:14px;color:var(--soft);margin:18px 0 0}
 [hidden]{display:none!important}
 @media(max-height:680px){#pick header{padding:10px 14px}#pick h2{font-size:clamp(18px,5.6vw,22px)}#modes{margin-top:6px;padding:3px}#pick .quick{padding-bottom:4px}#wheel{padding:0 4px}}
-@media(min-width:1000px){#app{max-width:1040px;padding-right:420px}#card,#card.top{left:auto;right:0;width:400px;top:50%;bottom:auto;transform:translateY(-50%)}.opt>span{font-size:30px}}
+@media(min-width:1000px){#app{max-width:1072px;padding-right:452px}#card,#card.top{left:auto;right:32px;width:400px;top:50%;bottom:auto;transform:translateY(-50%)}.opt>span{font-size:30px}}
 /* games on the home page: each has a small moving picture of a page */
 .games{display:grid;gap:10px}.gamebtn{width:100%;display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;align-items:center;text-align:left;background:var(--slot);border-radius:24px;padding:12px 16px 12px 12px;min-height:104px}.gamebtn b{display:block;font-size:20px;line-height:1.2;font-weight:800}.gamebtn small{display:block;font-size:15px;line-height:1.35;margin-top:3px}
 .gamebtn:active{transform:scale(.985)}
@@ -511,8 +512,10 @@ function placeCard(){
     if(fb&&!cardsNow()&&a-fb>=c.offsetHeight+16){ c.style.top=fb+(a-fb-c.offsetHeight)/2+'px'; b.style.transform=''; return; } // reciting needs little room: it fits between the first ayah and the last
     const y=Math.max(0,Math.min(h+gap-a,$('num').offsetTop-z)); b.style.transform=y?`translateY(${y}px)`:''; return; }
   const up=Math.max(0,z-(H-h)), down=Math.max(0,h+gap-(a-lh));   // from the top, keep the line before it in view too
-  const atTop=up>down; c.classList.toggle('top',atTop);
-  const y=atTop?down:-up; b.style.transform=y?`translateY(${y}px)`:'';
+  // what is being asked for comes first: never slide it off the foot of the page, or leave it under the card or the header, to keep the reading in view
+  const must=[...document.querySelectorAll('.now')], m=(must.length?must:t).map(e=>e.parentNode.offsetTop), first=top0+Math.min(...m), low=Math.max(0,Math.min(down,$('num').offsetTop-z));
+  const okTop=first+low>=h+gap-4, okLow=first-up>=top0-4; let atTop=up>down; if(atTop&&!okTop&&okLow)atTop=false; else if(!atTop&&!okLow&&okTop)atTop=true;
+  c.classList.toggle('top',atTop); const y=atTop?low:-up; b.style.transform=y?`translateY(${y}px)`:'';
 }
 
 const from=x=>Number.isInteger(x.s)?`${SURAHS[x.s-1]} ${x.s}:${x.a}`:x.un?`${x.un} ${x.a}, ${x.on}`:`Ayah ${x.a} ${x.on}`;
@@ -669,12 +672,12 @@ const onward=()=>{step++;late=-1;draw()};
 function scene(c,cards){
   const [p,i,t]=c; if(st.kind==='turn'){const e=ayahAt(p-1,AT[p-1].length-1);return {pg:p-1,vis:[...(sure(AT[p-1][0])?ayahAt(p-1,0):[]),...e],now:[],look:e,on:p,ans:ayahAt(p,0)}}
   const me=ayahAt(p,i); if(!cards){const vis=t==='start'?ayahAt(p,i-1):me.slice(0,1);return {pg:p,vis,now:me.filter(m=>!vis.includes(m)),look:vis,on:p,ans:me}}
-  const S=steps(c), n=S[step], vis=[...(t==='start'?ayahAt(p,i-1):[]),...me.filter(m=>m<n)]; return {pg:p,vis,now:[n],look:step?[]:vis,lit:step?[S[step-1]]:[],on:p,ans:me};
+  const S=steps(c), n=S[step], vis=[...(t==='start'?ayahAt(p,i-1):[]),...me.filter(m=>m<n)]; return {pg:p,vis,now:[n],rest:S.slice(step+1),look:step?[]:vis,lit:step?[S[step-1]]:[],on:p,ans:me};
 }
 const blank=c=>{const s=scene(c,true);return new Set(AT[c[0]].map((_,m)=>m).filter(m=>s.pg!==c[0]||!s.vis.includes(m)))};
-function setPage(pg,vis,{now=[],lit=[],look=[]}={}){
+function setPage(pg,vis,{now=[],lit=[],look=[],rest=[]}={}){
   turnTo(pg); drawPage(); document.querySelectorAll('#lines [data-m]').forEach(e=>e.classList.remove('dim','clean','slip'));
-  document.querySelectorAll('#lines [data-s]').forEach(e=>{const s=+e.dataset.s;e.classList.remove('dim','bad','clean','slip');for(const [k,l] of [['now',now],['new',lit],['look',look]])e.classList.toggle(k,l.includes(s));e.classList.toggle('hid',!vis.includes(s))});
+  document.querySelectorAll('#lines [data-s]').forEach(e=>{const s=+e.dataset.s;e.classList.remove('dim','bad','clean','slip');for(const [k,l] of [['now',now],['new',lit],['look',look],['rest',rest]])e.classList.toggle(k,l.includes(s));e.classList.toggle('hid',!vis.includes(s))});
 }
 const cardsNow=()=>st.way==='cards'||hint===st.at;
 function drawGame(){
@@ -693,8 +696,10 @@ function gameCard(){
     if(k)list.append(btn(`Try missed (${k})`,()=>again1(st.kind,st.q.filter(x=>st.missed.includes(id(x)))),'go')); else list.append(btn('Play again',()=>run(round2(st.kind,deal(st.kind),st.way)),'go'));
     list.append(btn('Home',()=>show('pages'),'opt2')); return; }
   const w=who(cur), [p,i,t]=cur, voice=!cardsNow(), many=UN[p].length>1||st.kind==='spot'&&new Set(st.q.map(x=>who(x).s)).size>1, of=many?' of '+NAME(w.s):'';
-  const strong=el('strong','',st.kind==='turn'?w.a===1&&!w.j?`A new surah: how does ${NAME(w.s)} begin?`:`How does page ${p} begin?`:voice?t==='start'?`Recite ayah ${w.a}${of}`:`Finish ayah ${w.a}${of}`:t==='start'&&!step?more()?`How does ayah ${w.a}${of} begin?`:`Which is ayah ${w.a}${of}?`:more()?`What comes next in ayah ${w.a}${of}?`:`How does ayah ${w.a}${of} end?`);
-  whole(strong); strong.id='ask'; strong.setAttribute('aria-live','polite'); head.append(strong);
+  const strong=el('strong','',st.kind==='turn'?w.a===1&&!w.j?`A new surah: how does ${NAME(w.s)} begin?`:`How does page ${p} begin?`:voice&&t==='start'?`Recite all of ayah ${w.a}${of}`:`Complete ayah ${w.a}${of}`);
+  whole(strong);
+  if(st.kind==='spot'&&!voice){ const n=steps(cur).length; strong.append(' ',el('small','',(n>1?`Part ${step+1} of ${n}. `:'')+(t==='start'&&!step?n>1?'How does it begin?':'Which one is it?':more()?"What's next?":'How does it end?'))); } // the title asks for the whole ayah, the line below for the part being answered
+  strong.id='ask'; strong.setAttribute('aria-live','polite'); head.append(strong);
   const k=el('span','streak'); k.id='streak'; k.hidden=st.streak<2; const f=svg(FLAME); f.style.cssText='width:20px;fill:currentColor'; k.append(f,el('span','',st.streak)); head.append(k); if(limit()&&late!==st.at&&bare1!==st.at)head.append(clock()); head.append(menuBtn());
   const bar=el('div','bar'), fill=el('i'); fill.style.width=(st.at+step/steps(cur).length)/st.q.length*100+'%'; bar.append(fill); bar.setAttribute('role','img'); bar.setAttribute('aria-label',`Question ${st.at+1} of ${st.q.length}`); c.append(head,bar);
   if(!voice&&late===st.at){ lateCard(c,seg(part1()),()=>more()?onward():gameLand(false,0)); return; }
