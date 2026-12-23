@@ -173,7 +173,10 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
 .set1{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;border-bottom:1px solid var(--line);font-weight:700;font-size:18px}
 #look{margin:0;flex:none}#look button{flex:none;width:52px;min-height:44px;display:grid;place-items:center;padding:0}#look svg{width:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .switch{flex:none;width:62px;min-height:44px;padding:0;display:grid;align-items:center}.switch::before{content:"";grid-area:1/1;height:36px;border-radius:18px;background:var(--line);transition:background .2s}.switch::after{content:"";grid-area:1/1;width:28px;height:28px;margin-left:4px;border-radius:50%;background:var(--opt);box-shadow:0 1px 4px #0004;transition:transform .2s}.switch[aria-checked=true]::before{background:var(--good)}.switch[aria-checked=true]::after{transform:translateX(26px)}
-#settings #change{margin-top:20px}
+#settings #change{margin-top:20px}#tofb{width:100%;margin-top:12px}
+#fb header p{line-height:1.35;margin:0}#fb h3{margin:22px 0 8px}#fb h3 span{font-weight:500;color:var(--soft)}#fb .seg{background:var(--track);margin:0}#fb .seg button{min-height:48px;line-height:1.15}#fb .seg [aria-pressed=true]{background:var(--card);color:var(--on)}
+#ftext,#fname,#fmail{display:block;width:100%;font:inherit;font-size:18px;line-height:1.4;color:var(--ink);background:var(--opt);border:2px solid var(--line);border-radius:14px;padding:12px 14px}#ftext{resize:none}#fname,#fmail{min-height:52px}#fmail::placeholder{color:var(--soft);opacity:1}#fb #fmhint{margin:-4px 0 8px;font-size:15px}#fsay{margin:14px 0 0;font-weight:700;line-height:1.35}#fsay:empty{display:none}#fsend,#fhome{display:block;width:100%;min-height:56px;border-radius:14px;background:var(--card);color:var(--on);font-weight:700;font-size:18px;text-align:center}#fsend:disabled{opacity:.6}#fsend{margin-top:18px}.fsmall{font-size:14px;color:var(--soft);line-height:1.4;margin:14px 0 24px}
+#fdone{padding-top:18px}#fdone h3{font-size:26px;outline:none}#fdone p{line-height:1.4;margin:0 0 20px}#fmore{width:100%;margin-top:12px}
 #week{display:grid;grid-template-columns:repeat(7,1fr);height:148px}#week button{display:grid;grid-template-rows:1fr auto;justify-items:center;padding:0;min-height:0;border-radius:12px;color:var(--soft);font-size:14px}#week .col{height:100%;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid var(--line)}#week i{width:24px;border-radius:6px 6px 0 0;background:var(--warm);opacity:.5;transition:height .5s cubic-bezier(.2,.8,.2,1)}#week span{padding:5px 0 3px}#week [aria-pressed=true]{color:var(--ink);font-weight:800}#week [aria-pressed=true] i{opacity:1}@media(hover:hover){#week button:hover i{opacity:.8}#week [aria-pressed=true]:hover i{opacity:1}}
 #daysay{margin:0 0 10px;min-height:52px;line-height:1.35}#daysay b{font-size:20px;font-weight:800;display:block}#daysay span{font-size:15px;color:var(--soft)}
 #ptabs{background:var(--track);margin:0 0 14px}#ptabs button{min-height:48px;font-size:15px;line-height:1.15;padding:0 4px}#ptabs [aria-pressed=true]{background:var(--card);color:var(--on)}
@@ -307,9 +310,25 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
       <div class="set1"><span id="soundh">Sound when you're right</span><button type="button" class="switch" id="sound" role="switch" aria-labelledby="soundh"></button></div>
       <div class="set1"><span id="lookh">Appearance</span><div class="seg" id="look" role="group" aria-labelledby="lookh"><button type="button" data-l="" aria-label="System, same as my phone" title="System"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button><button type="button" data-l="light" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button><button type="button" data-l="dark" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button></div></div>
       <button type="button" class="plain" id="change"></button>
+      <button type="button" class="plain" id="tofb">Send feedback</button>
       <p id="sync"></p>
       <button type="button" id="reset">Reset profile</button>
       <div id="sure" hidden><p>This clears your surahs, scores and progress on all your devices. It can't be undone.</p><div class="two"><button type="button" class="link" id="wipe">Reset profile</button><button type="button" class="plain" id="nowipe">Keep it</button></div></div>
+    </div>
+  </section>
+  <section class="screen" id="fb" aria-label="Feedback" hidden>
+    <header><button type="button" class="back" id="fback">Back</button><h2>Feedback</h2><p>Tell me what's working and what isn't.</p></header>
+    <div class="scroll">
+      <form id="fform" novalidate>
+        <h3 id="fkh">What is it about?</h3><div class="seg" id="fkind" role="group" aria-labelledby="fkh"></div>
+        <h3><label for="ftext" id="flab"></label></h3><textarea id="ftext" rows="4" maxlength="2000" autocapitalize="sentences"></textarea>
+        <h3><label for="fname">Your name <span>(optional)</span></label></h3><input id="fname" maxlength="60" autocomplete="name" autocapitalize="words">
+        <h3><label for="fmail">Want a reply? <span>(optional)</span></label></h3><p class="fsmall" id="fmhint">Leave your email and I'll get back to you.</p><input id="fmail" type="email" maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="Your email" aria-describedby="fmhint">
+        <input id="ftrap" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+        <p id="fsay" role="status"></p><button type="submit" class="big" id="fsend">Send feedback</button>
+        <p class="fsmall">Only what you write here is sent, along with your type of phone or computer. Your surahs and progress are not.</p>
+      </form>
+      <div id="fdone" hidden><h3 tabindex="-1" id="fthanks">Jazak Allahu khayran</h3><p id="fnote"></p><button type="button" class="big" id="fhome">Home</button><button type="button" class="plain" id="fmore">Send something else</button></div>
     </div>
   </section>
   <section class="screen" id="prep" aria-live="polite" hidden>
@@ -785,8 +804,8 @@ function moveWelcome(){
 }
 
 /* Screens: surahs you know, then pages, then a moment to prepare, then the quiz */
-function show(v){ screen=v; for(const x of ['welcome','pick','mine','what','range','game','pages','settings','prep'])$(x).hidden=x!==v; $('card').inert=$('mushaf').inert=v!=='quiz'; $('mushaf').style.visibility=$('card').style.visibility=v==='quiz'?'':'hidden';
-  if(v==='welcome')openWelcome(); if(v==='game'){drawSetup();$('game').querySelector('.scroll').scrollTop=0} if(v==='settings'){drawSettings();$('settings').querySelector('.scroll').scrollTop=0} if(v==='pages'){drawPages();$('pages').querySelector('.scroll').scrollTop=0} if(v==='what'){drawWhat();$('what').querySelector('.scroll').scrollTop=0} if(v==='range'){chosen=new Set([...chosen].filter(p=>GROUP[cur].ids.some(u=>PG[u].p===p&&has(u))));chosenS=new Set([...chosenS].filter(s=>GROUP[cur].s.includes(s)));if(by!=='p')by=GROUP[cur].s.length>1?'s':'a';drawRange();$('range').querySelector('.scroll').scrollTop=0;toJuz()} if(v==='mine'){startMine();drawMine();$('mlist').scrollTop=$('mayahs').scrollTop=0} if(v==='pick'){$('find').value='';undo=[];setMode('s')} }
+function show(v){ screen=v; for(const x of ['welcome','pick','mine','what','range','game','pages','settings','fb','prep'])$(x).hidden=x!==v; $('card').inert=$('mushaf').inert=v!=='quiz'; $('mushaf').style.visibility=$('card').style.visibility=v==='quiz'?'':'hidden';
+  if(v==='welcome')openWelcome(); if(v==='game'){drawSetup();$('game').querySelector('.scroll').scrollTop=0} if(v==='fb')drawFb(); if(v==='settings'){drawSettings();$('settings').querySelector('.scroll').scrollTop=0} if(v==='pages'){drawPages();$('pages').querySelector('.scroll').scrollTop=0} if(v==='what'){drawWhat();$('what').querySelector('.scroll').scrollTop=0} if(v==='range'){chosen=new Set([...chosen].filter(p=>GROUP[cur].ids.some(u=>PG[u].p===p&&has(u))));chosenS=new Set([...chosenS].filter(s=>GROUP[cur].s.includes(s)));if(by!=='p')by=GROUP[cur].s.length>1?'s':'a';drawRange();$('range').querySelector('.scroll').scrollTop=0;toJuz()} if(v==='mine'){startMine();drawMine();$('mlist').scrollTop=$('mayahs').scrollTop=0} if(v==='pick'){$('find').value='';undo=[];setMode('s')} }
 function stars(r){ const d=el('div','stars'); ROUND([r]).forEach(on=>d.append(svg(STAR,on?'on':''))); d.setAttribute('role','img'); d.setAttribute('aria-label',ROUND([r]).filter(Boolean).length+' of 3 stars'); return d; }
 const listed=a=>a.length<2?''+a[0]:a.slice(0,-1).join(', ')+' and '+a.at(-1);
 const midway=p=>{const d=load(key(p));return d&&d.at>0&&d.q.length===asks(p).length&&d.q.every(x=>sure(who(x)))?d:null};
@@ -803,6 +822,26 @@ function advise(){ // half-finished first, then whatever is most overdue, then n
 }
 const NM='hifz-name', NONAME='hifz-noname'; // NONAME counts the visits that offered a name: after three, or a no, it is only in Settings
 const keepName=v=>{const n=v.trim().replace(/\s+/g,' ');n?write(NM,n):localStorage.removeItem(NM);write(NONAME,9)};
+// Feedback goes to the owner's inbox through a form service. FBKEY is its public form key: it names the inbox without showing the address. The private copy inside Claude cannot reach other sites, so there it is left out and the page says nothing was sent
+const FBKEY=window.claude?'':'d79c3574-0e5c-4236-94c5-118232f4d95b', FBURL='https://api.web3forms.com/submit', KINDS=[['idea','Feature request','What would you like to see added?'],['bug','A problem','What went wrong, and where?'],['other','General feedback','What do you think of the app?']]; let fkind='idea', fbusy=false;
+function drawFb(fresh=true){
+  $('fkind').replaceChildren(...KINDS.map(([k,l])=>{const b=btn(l,()=>{fkind=k;drawFb(false);$('fkind').querySelector(`[data-m="${k}"]`).focus({preventScroll:true})});b.dataset.m=k;b.setAttribute('aria-pressed',k===fkind);return b}));
+  $('flab').textContent=KINDS.find(k=>k[0]===fkind)[2]; if(!fresh)return;
+  $('fform').hidden=false; $('fdone').hidden=true; $('fsay').textContent=''; if(!$('fname').value)$('fname').value=read(NM)||''; $('fb').querySelector('.scroll').scrollTop=0;
+}
+async function sendFb(e){
+  e.preventDefault(); if(fbusy)return; const text=$('ftext').value.trim(), b=$('fsend'), say=m=>{$('fsay').textContent=m};
+  if(!text){say('Write something first, then send it.');$('ftext').focus();return}
+  const mail=$('fmail').value.trim(); if(mail&&!$('fmail').checkValidity()){say("That email doesn't look right. Check it, or leave it empty.");$('fmail').focus();return}
+  fbusy=true; b.disabled=true; b.textContent='Sending…'; say('');
+  try{
+    if(FBKEY){ const who=$('fname').value.trim(), stop=new AbortController(), t=setTimeout(()=>stop.abort(),15000);
+      const res=await fetch(FBURL,{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FBKEY,subject:`Quran Revision feedback: ${KINDS.find(k=>k[0]===fkind)[1].toLowerCase()}`,from_name:'Quran Revision',name:who||'No name given',...(mail?{email:mail}:{}),wants_reply:mail?'Yes':'No',message:text,device:`${navigator.userAgent} (${innerWidth}x${innerHeight})`,botcheck:$('ftrap').value})}).finally(()=>clearTimeout(t));
+      if(!res.ok||!(await res.json()).success)throw Error(res.status); $('ftext').value=''; }
+    $('fnote').textContent=FBKEY?'Your feedback has been sent.'+(mail?" I'll reply by email.":''):'This is the private copy, so nothing was sent. What you wrote is still here if you go back.'; $('fform').hidden=true; $('fdone').hidden=false; $('fb').querySelector('.scroll').scrollTop=0; if(screen==='fb')$('fthanks').focus({preventScroll:true});
+  }catch(x){ say(navigator.onLine===false?"You're offline. What you wrote is still here, so try again when you're connected.":"It didn't send. What you wrote is still here, so please try again in a minute."); }
+  fbusy=false; b.disabled=false; b.textContent='Send feedback';
+}
 function drawSettings(){ $('nm2').value=read(NM)||''; $('rename').querySelector('button').textContent='Save'; drawSound(); ask(false); $('change').textContent=known.size||pages.size?'Change the surahs I know':'Add surahs I know'; said(); }
  let ptab='fill', pickDay=0; // ptab: the game whose progress shows; pickDay: days ago of the bar chosen
 function drawWeek(){
@@ -1068,7 +1107,7 @@ const ask=on=>{$('sure').hidden=!on;$('reset').hidden=on;if(on)$('sure').scrollI
 $('reset').onclick=()=>ask(true); $('nowipe').onclick=()=>ask(false);
 $('wipe').onclick=()=>{const t=Date.now();wipe(t);write(KT,t);write(LOG,log);ask(false);show('pick');sync(0)}; $('done').onclick=()=>{ write(SEEN,1); tidy(); jot(); home(); };
 
-$('sound').onclick=()=>setSound(!sound); $('later').onclick=()=>{write(NONAME,9);drawPages()}; $('gear').onclick=()=>show('settings'); $('sback').onclick=home;
+$('sound').onclick=()=>setSound(!sound); $('later').onclick=()=>{write(NONAME,9);drawPages()}; $('gear').onclick=()=>show('settings'); $('sback').onclick=home; $('tofb').onclick=()=>show('fb'); $('fback').onclick=()=>show('settings'); $('fform').onsubmit=sendFb; $('ftext').oninput=$('fmail').oninput=()=>{$('fsay').textContent=''}; $('fmore').onclick=()=>drawFb(); $('fhome').onclick=home;
 $('askname').onsubmit=e=>{e.preventDefault();$('nm').blur();keepName($('nm').value);drawPages()}; $('rename').onsubmit=e=>{e.preventDefault();$('nm2').blur();keepName($('nm2').value);$('nm2').value=read(NM)||'';$('rename').querySelector('button').textContent='Saved'}; $('nm2').oninput=()=>{$('rename').querySelector('button').textContent='Save'};
 $('gturn').onclick=()=>{gm='turn';show('game')}; $('gspot').onclick=()=>{gm='spot';show('game')}; $('gback').onclick=()=>show('pages'); $('ggo').onclick=()=>{const sc=scopeOf(gm);tell(sc);if(gm==='fill'){const q=fillRound();if(q)run(q)}else{const q=deal(gm);if(q.length)run(round2(gm,q,way))}};
 $('wskip').onclick=$('wgo').onclick=()=>{write(MET,1);read(SEEN)?home():show('pick')}; $('wscroll').onscroll=()=>followWelcome();
