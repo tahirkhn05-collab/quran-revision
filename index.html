@@ -268,7 +268,8 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
     <div class="scroll">
       <h3 id="q1">Where from?</h3><div class="seg" id="gwhere" role="group" aria-labelledby="q1"></div><div id="gwhich"></div>
       <div id="gnext"><div class="now1" id="next1"><div><h3 id="htitle"></h3><p id="htext"></p></div><button type="button" id="hgo"></button><div class="bar" id="hbar" hidden><i></i></div></div><ul class="weak" id="also" aria-label="Also started"></ul></div>
-      <div id="gpart"><h3 id="q2"></h3><div class="seg" id="ghow" role="group" aria-labelledby="q2"></div><div class="pair" id="gspan"></div><p class="hint" id="gtell"></p><button type="button" id="gmore">I know more or less of this</button></div>
+      <div id="gknow"><h3 id="q4">How much of it do you know?</h3><div class="seg" id="gkhow" role="group" aria-labelledby="q4"></div><div class="pair" id="gkspan"></div><p class="hint" id="gtell">Every game will remember this and only test you on what you know.</p></div>
+      <div id="gpart"><h3 id="q2">Which part would you like to recap?</h3><div class="seg" id="ghow" role="group" aria-labelledby="q2"></div><div class="pair" id="gspan"></div><button type="button" id="gmore">I know more or less of this</button></div>
       <h3 id="q3">How do you want to answer?</h3><div class="seg" id="gways" role="group" aria-labelledby="q3"></div><p class="hint" id="gwayt"></p>
       <div class="set2"><label id="gcount">How many?</label><label id="gtime">Timer</label></div>
     </div>
@@ -624,17 +625,22 @@ const WAY='hifz-way', MET='hifdh-welcomed', calm=matchMedia('(prefers-reduced-mo
 let gm='turn', way=read(WAY)==='voice'?'voice':'cards', hint=-1, bare1=-1; // hint, bare1: the question whose options, or answer, the reader has asked to see
 const round2=(kind,q,way)=>Object.assign(fresh(kind,q),{game:1,way});
 const turnable=p=>!!AT[p-1]&&ended(p-1)&&sure(AT[p][0]), turnState=p=>{const h=log.turn[p]?.[1];return !h?'':shaky(h)?'shaky':'solid'}; // the turn into page p
-/* Where a round comes from: m 'any', 'j' one juz' or 's' one surah (k says which), then how much of it: all, or f to t by page or ayah.
-   The first time a juz' or surah is chosen, how much is a question about what the reader knows, so the answer is kept as that. After that it only picks a part of it. */
+/* Where a round comes from: m 'any', 'j' one juz' or 's' one surah (k says which), then the part of it to
+   recap: how 'all', or f to t by page 'p' or ayah 'a'. The first time a juz' or surah is chosen, `know` holds the same three for how much of it the reader
+   knows; pressing Start keeps that answer, and it is not asked again. The recap is always picked from inside what is known. */
 const TOLD='hifz-told', known1=()=>Object.keys(PG).map(Number).filter(u=>has(u)&&got(u).length).sort((a,b)=>PG[a].p-PG[b].p||PG[a].s-PG[b].s), choices=m=>[...new Set(known1().map(u=>m==='j'?juzOf(u):PG[u].s))].sort((a,b)=>a-b);
 let told=null; const isTold=ids=>{told??=new Set(read(TOLD)||[...asked].flatMap(g=>GROUP[g].ids));return ids.every(u=>told.has(u))}, inS=(sc,x)=>sc.ids.has(x.u)&&sc.ok(x.u,x.a);
 function scopeOf(g){
-  const w=set.where[g]; if(w.m!=='any'){const ks=choices(w.m);if(!ks.length)w.m='any';else if(!ks.includes(w.k)){w.k=ks[0];w.how='all'}}
-  const l=known1().filter(u=>w.m==='any'||(w.m==='j'?juzOf(u):PG[u].s)===w.k), sc={w,ids:new Set(l),ok:()=>true,part:false}; if(w.m==='any'||!['p','a'].includes(w.how)){w.how='all';return sc}
-  const L=w.how==='p'?unitsOf(l):l.flatMap(u=>got(u).map(a=>PG[u].s+':'+a)); let f=L.indexOf(w.f), z=L.indexOf(w.t); if(f<0)f=0; if(z<0)z=L.length-1; if(z<f)z=f; w.f=L[f]; w.t=L[z];
-  const s=new Set(L.slice(f,z+1)); return Object.assign(sc,{L,part:f>0||z<L.length-1,ok:w.how==='p'?u=>s.has(PG[u].p):(u,a)=>s.has(PG[u].s+':'+a)});
+  const w=set.where[g]; if(w.m!=='any'){const ks=choices(w.m);if(!ks.length)w.m='any';else if(!ks.includes(w.k)){w.k=ks[0];w.how='all';delete w.know}}
+  const l=known1().filter(u=>w.m==='any'||(w.m==='j'?juzOf(u):PG[u].s)===w.k), sc={w,ids:new Set(l),ok:()=>true,part:false}; if(w.m==='any')return sc;
+  const pick=(x,ok)=>{ // f to t of what ok lets through
+    const G=l.map(u=>[u,got(u).filter(a=>ok(u,a))]).filter(y=>y[1].length); if(!['p','a'].includes(x.how)){x.how='all';return {G,ok,part:false}}
+    const L=x.how==='p'?unitsOf(G.map(y=>y[0])):G.flatMap(([u,as])=>as.map(a=>PG[u].s+':'+a)); let f=L.indexOf(x.f), z=L.indexOf(x.t); if(f<0)f=0; if(z<0)z=L.length-1; if(z<f)z=f; x.f=L[f]; x.t=L[z];
+    const s=new Set(L.slice(f,z+1)); return {G,L,part:f>0||z<L.length-1,ok:x.how==='p'?(u,a)=>s.has(PG[u].p)&&ok(u,a):(u,a)=>s.has(PG[u].s+':'+a)&&ok(u,a)}; };
+  if(!isTold(l))sc.know=pick(w.know??={how:'all'},()=>true); else delete w.know;
+  sc.recap=pick(w,sc.know?sc.know.ok:()=>true); return Object.assign(sc,{ok:sc.recap.ok,part:sc.recap.part||!!sc.know?.part});
 }
-function tell({w,ids,ok,part}){ const l=[...ids]; if(w.m==='any'||isTold(l))return; if(part){const keepIt=new Map(l.map(u=>[u,new Set(got(u).filter(a=>ok(u,a)))]));mark(l,(u,a)=>keepIt.get(u).has(a));tally(true)} l.forEach(u=>told.add(u)); write(TOLD,[...told]); }
+function tell({w,ids,know}){ const l=[...ids]; if(!know)return; if(know.part){const keepIt=new Map(l.map(u=>[u,new Set(got(u).filter(a=>know.ok(u,a)))]));mark(l,(u,a)=>keepIt.get(u).has(a));tally(true)} l.forEach(u=>told.add(u)); write(TOLD,[...told]); delete w.know; write(CH,set); }
 function fillRound(sc=scopeOf('fill')){ // the Fill the Page round that has been described, or null
   const {w}=sc; if(w.m==='any'){const [x]=advise();return typeof x==='number'?midway(x)||fresh('page',wholePage(x)):x}
   const l=[...sc.ids], ps=unitsOf(l).filter(p=>AT[p].some(x=>inS(sc,x))), ss=[...new Set(l.map(u=>PG[u].s))];
@@ -719,18 +725,16 @@ function drawSetup(){
   $('gwhich').replaceChildren(...w.m==='any'?[]:[drop(choices(w.m).map(k=>[k,w.m==='j'?`Juz' ${k}`:`${k}. ${NAME(k)}`]),w.k,k=>{set.where[gm]={m:w.m,k,how:'all'};redo()},w.m==='j'?"Which juz'":'Which surah')]);
   if(soon.length){const o=el('optgroup');o.label='Coming soon';for(const s of soon){const x=el('option','',`${s}. ${NAME(s)}`);x.disabled=true;o.append(x)}$('gwhich').firstChild.append(o)}
   $('gnext').hidden=!fill||w.m!=='any'; if(fill)drawNext();
-  // how much of it
-  const l=[...sc.ids], first=!isTold(l), pg=unitsOf(l); $('gpart').hidden=w.m==='any'; $('q2').textContent=first?'How much of it do you know?':'How much of it?';
-  if(w.m!=='any'){
-    seg3('ghow',[['all',first?'All of it':'All I know'],['p','By page'],['a','By ayah']],w.how,how=>{if(w.how!==how)set.where[gm]={m:w.m,k:w.k,how}});
-    const many=new Set(l.map(u=>PG[u].s)).size>1, sel=(name,key)=>{const a=el('label','',name), s=el('select');
-      if(w.how==='p')for(const p of pg)s.append(Object.assign(el('option','','Page '+p),{value:p}));
-      else for(const u of l){const o=el('optgroup');o.label=(many?NAME(PG[u].s)+', page ':'Page ')+PG[u].p;for(const n of got(u))o.append(Object.assign(el('option','',(many?NAME(PG[u].s)+' ':'Ayah ')+n),{value:PG[u].s+':'+n}));s.append(o)}
-      s.value=w[key]; s.onchange=()=>{const v=w.how==='p'?+s.value:s.value;w[key]=v;if(sc.L.indexOf(w.t)<sc.L.indexOf(w.f))w[key==='f'?'t':'f']=v;redo()}; a.append(s); return a};
-    $('gspan').replaceChildren(...w.how==='all'?[]:[sel('From','f'),sel('To','t')]);
-    $('gtell').textContent=first&&sc.part?'Every game will remember this and only test you on what you know.':''; $('gtell').hidden=!$('gtell').textContent;
-    const g=w.m==='s'?w.k:'j'+w.k; $('gmore').hidden=first||!GROUP[g]; $('gmore').onclick=()=>{cur=g;after='game';show('mine')};
-  }
+  // how much of it is known, asked once, then which part of that to go over
+  $('gknow').hidden=!sc.know; $('gpart').hidden=w.m==='any';
+  const part=(how,span,x,P,all)=>{ seg3(how,[['all',all],['p','By page'],['a','By ayah']],x.how,v=>{if(x.how!==v){x.how=v;delete x.f;delete x.t}});
+    const many=new Set(P.G.map(y=>PG[y[0]].s)).size>1, sel=(name,key)=>{const a=el('label','',name), s=el('select');
+      if(x.how==='p')for(const p of P.L)s.append(Object.assign(el('option','','Page '+p),{value:p}));
+      else for(const [u,as] of P.G){const o=el('optgroup');o.label=(many?NAME(PG[u].s)+', page ':'Page ')+PG[u].p;for(const n of as)o.append(Object.assign(el('option','',(many?NAME(PG[u].s)+' ':'Ayah ')+n),{value:PG[u].s+':'+n}));s.append(o)}
+      s.value=x[key]; s.onchange=()=>{x[key]=x.how==='p'?+s.value:s.value;if(P.L.indexOf(x.t)<P.L.indexOf(x.f))x[key==='f'?'t':'f']=x[key];redo()}; a.append(s); return a};
+    $(span).replaceChildren(...x.how==='all'?[]:[sel('From','f'),sel('To','t')]); };
+  if(sc.know){ part('gkhow','gkspan',w.know,sc.know,'All of it'); $('gtell').hidden=!sc.know.part; }
+  if(w.m!=='any'){ part('ghow','gspan',w,sc.recap,'All'); const g=w.m==='s'?w.k:'j'+w.k; $('gmore').hidden=!!sc.know||!GROUP[g]; $('gmore').onclick=()=>{cur=g;after='game';show('mine')}; }
   // how to answer: Fill the Page can hold the options back until the reader has recited
   const ways=fill?[['cards','Flashcards','Pick what comes next from three options.'],['voice','Recite first','Say it out loud, then the three options appear.']]:[['cards','Flashcards','Pick the answer from three options.'],['voice','From memory','Say it out loud, check the answer, then mark yourself. You can ask for a hint.']], on=fill?recite?'voice':'cards':way;
   seg3('gways',ways,on,k=>{if(fill){recite=k==='voice';write('hifz-recite',recite)}else{way=k;write(WAY,k)}}); $('gwayt').textContent=ways.find(x=>x[0]===on)[2];
