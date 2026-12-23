@@ -37,7 +37,7 @@ h1{font:inherit;margin:0}
 .cut::after{content:"";position:absolute;inset-block:0;left:-1.5px;width:3px;border-radius:2px;background:var(--good)}
 .cut.suggested::after{background:repeating-linear-gradient(var(--deep) 0 5px,transparent 5px 8px)}
 #card{position:absolute;z-index:2;left:8px;right:8px;bottom:8px;background:var(--card);color:var(--on);border-radius:24px;padding:8px 10px 10px;box-shadow:0 8px 28px #5a280038}
-#card.top{bottom:auto;top:8px}
+#card.top{bottom:auto;top:var(--clear,8px)}
 .head{display:flex;align-items:center;gap:8px;min-height:44px;padding-left:8px}
 .head strong{flex:1;font-size:18px;line-height:1.2}
 .streak{display:flex;align-items:center;gap:4px;font-weight:700;font-size:16px;white-space:nowrap}
@@ -75,7 +75,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-o
 .screen header{background:var(--card);color:var(--on);padding:20px 18px 14px;border-radius:0 0 24px 24px}
 /* on a phone the browser colours its bars from the body, so match the page. Opened from an iPhone Home Screen, iOS blurs what lies just under the clock, so the labels start below that strip */
 @media(max-width:620px){body{background:var(--page)}}
-@supports(-webkit-touch-callout:none){@media(min-height:600px) and (orientation:portrait){[data-app] #mushaf{padding-top:24px}[data-app] #app .screen>header{padding-top:28px}}}
+@supports(-webkit-touch-callout:none){@media(min-height:600px) and (orientation:portrait){[data-app]{--clear:36px}[data-app] #mushaf{padding-top:34px}[data-app] #app .screen>header{padding-top:36px}[data-app] #pages .scroll{padding-top:12px}}}
 .screen h2{font-size:32px;line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
 .screen header p{margin:0 0 12px}
 #find{width:100%;font:inherit;font-size:17px;min-height:46px;border:0;border-radius:14px;padding:0 14px;background:var(--opt);color:var(--ink)}
@@ -338,6 +338,8 @@ async function connect(){
 addEventListener('visibilitychange',()=>{if(document.hidden&&store){clearTimeout(wait);send()}});
 /* The three options for each question. Similar phrases come only from surahs the reader knows, or from
    from pages of the prepared surahs they know. Phrases already showing on the page are easy to rule out, so they come last. */
+// the mushaf writes a phrase's last mark differently depending on what follows it, so two options are the same when their letters are
+const bare=t=>t.normalize('NFD').replace(/[^\p{Lo} ]/gu,'');
 function plan(k){
   const [p,i]=st.q[k], s=seg(st.q[k]), segs=DATA[p].segs, hidden=new Set(st.q.slice(k).filter(x=>x[0]===p).map(x=>x[1]));
   const away=s.s.filter(x=>BY[x[0]+':'+x[2]]?kn(BY[x[0]+':'+x[2]],x[1])&&(i||x[2]!==p-1):knows(x[0],x[1])).map(([s,a,pp,score,t])=>({s,a,p:pp,t,r:score+Math.random()*.35})).sort((a,b)=>b.r-a.r);
@@ -346,7 +348,7 @@ function plan(k){
   const near=shuffle(segs.map((y,m)=>({a:y.a,u:y.u||T,un:(y.u||T)===me?'':NAME(y.u||T),t:y.t,on:i?'on this page':'on page '+p,ahead:hidden.has(m)})).filter((x,m)=>m!==i&&sure(AT[p][m])&&!clash(x.t))), rest=all.filter(x=>!here.includes(x));
   const ahead=here.filter(x=>x.ahead), seen=here.filter(x=>!x.ahead);
   const line=Math.random()<.5?[away[0],ahead[0],...away.slice(1),...ahead,...seen]:[...away.slice(0,2),...ahead,...seen];
-  const traps=[]; for(const x of [...line,...near,...rest])if(x&&traps.length<2&&x.t!==s.t&&!traps.some(t=>t.t===x.t))traps.push(x);
+  const traps=[]; for(const x of [...line,...near,...rest])if(x&&traps.length<2&&![s,...traps].some(t=>bare(t.t)===bare(x.t)))traps.push(x);
   return {order:shuffle([s,...traps]),out:new Set()};
 }
 const prepare=()=>{plans=st.q.map((_,k)=>plan(k))};
@@ -390,8 +392,8 @@ function place(){
   const c=$('card'), b=$('lines'), t=[...document.querySelectorAll('.now,.new')]; 
   if(!t.length||innerWidth>=1000){c.classList.remove('top');b.style.transform='';return}
   const ls=[...new Set(t.map(e=>e.parentNode))], lh=ls[0].offsetHeight, top0=b.offsetTop;
-  const a=top0+ls[0].offsetTop, z=top0+ls.at(-1).offsetTop+lh, H=$('app').clientHeight, h=c.offsetHeight+14;
-  const up=Math.max(0,z-(H-h)), down=Math.max(0,h-(a-lh));   // from the top, keep the line before it in view too
+  const a=top0+ls[0].offsetTop, z=top0+ls.at(-1).offsetTop+lh, H=$('app').clientHeight, h=c.offsetHeight+14, gap=(parseFloat(getComputedStyle(c).getPropertyValue('--clear'))||8)-8;
+  const up=Math.max(0,z-(H-h)), down=Math.max(0,h+gap-(a-lh));   // from the top, keep the line before it in view too
   const atTop=up>down; c.classList.toggle('top',atTop);
   const y=atTop?down:-up; b.style.transform=y?`translateY(${y}px)`:'';
 }
