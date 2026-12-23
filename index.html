@@ -353,7 +353,7 @@ function plan(k){
 }
 const prepare=()=>{plans=st.q.map((_,k)=>plan(k))};
 
-function turnTo(p){ page=p; LINES=DATA[p].lines; SEGS=DATA[p].segs; const c=st.q[st.at], s=c&&c[0]===p?who(c).s:lead(p).s, g=PG[UN[p][0]]; $('hizb').textContent=`Juz' ${g.j}, ${g.h}`; $('sname').textContent=NAME(s); $('num').textContent=p; $('mushaf').style.setProperty('--pf','p'+p); $('mushaf').style.setProperty('--w',(DATA[p].wide||14.5)+'em'); }
+function turnTo(p){ page=p; LINES=DATA[p].lines; SEGS=DATA[p].segs; const c=st.q[st.at]||(new Set(st.q.map(x=>who(x).s)).size===1?st.q.at(-1):null), s=c&&c[0]===p?who(c).s:lead(p).s, g=PG[UN[p][0]]; $('hizb').textContent=`Juz' ${g.j}, ${g.h}`; $('sname').textContent=NAME(s); $('num').textContent=p; $('mushaf').style.setProperty('--pf','p'+p); $('mushaf').style.setProperty('--w',(DATA[p].wide||14.5)+'em'); }
 const left=()=>new Set(st.q.slice(st.at).filter(x=>x[0]===page).map(x=>x[1]));
 function drawPage(){
   const quiz=view!=='splits', hidden=quiz?left():new Set(), c=st.q[st.at], over=quiz&&!c, now=!quiz||!c?-1:c[1]===0?SEGS.length-1:c[1], T=AT[page][0].s, Q=new Set(st.q.filter(x=>x[0]===page).map(x=>who(x).s)); if(st.kind==='page'&&has(UN[page][0]))Q.add(T);
@@ -513,10 +513,11 @@ function drawPages(){
     const ps=J[s], at=j+':'+s, l=ps.flatMap(got), all=pagesIn(s).filter(u=>juzOf(u)===j), sub=(OF.s[s].length>1||ps.some(partly))&&runs(l).length<3?'Ayahs '+dash(l):ps.length<all.length||ps.some(partly)?'Part of it':'';
     const [sec,h]=fold(jsec,'surah',NAME(s),sub,ps,opened===at,()=>{opened=opened===at?'':at}); h.dataset.s=s; if(opened!==at)continue;
     const u=el('ul'), key=el('div','legend'); for(const [c,n] of [['solid','Solid'],['shaky','Shaky'],['','Not tried yet']]){const x=el('span');x.append(el('i',c),n);key.append(x)} sec.append(key,u);
-    for(const {p,sub,w:words} of rows(s,ps).filter(x=>asks(x.p).length)){
-      const d=midway(p), r=rec(p), k=due(p), li=el('li'), x=btn('',()=>open(p)), q=el('q','',words), strip=el('div','strip'); li.dataset.p=p; q.lang='ar'; let sh=0,so=0;
-      for(const i of asks(p)){const h=r.segs[names(p)[i]]?.[1], c=!h?'':shaky(h)?(sh++,'shaky'):(so++,'solid');strip.append(el('i',c))} strip.setAttribute('role','img'); strip.setAttribute('aria-label',`${so} solid, ${sh} shaky, ${asks(p).length-so-sh} not tried`);
-      x.append(el('b','',p),q,el('small','',sub+(namesOn(p).length>1?', with '+listed(namesOn(p).filter(n=>n!==NAME(s))):'')+(d?`, ${d.at} of ${d.q.length} done`:k===null?'':k<=0?', due now':`, in ${k} ${k===1?'day':'days'}`)),stars(bestOf(p)),strip); li.append(x); u.append(li);
+    for(const {p,sub,w:words} of rows(s,ps).filter(x=>asks(x.p).some(i=>AT[x.p][i].s===s))){
+      // on a page shared with other surahs the row is about this surah alone, and so is the round it opens
+      const part=namesOn(p).length>1&&partOf(s,p), own=asks(p).filter(i=>!part||AT[p][i].s===s), d=part?part.at&&part:midway(p), r=rec(p), k=part?null:due(p), li=el('li'), x=btn('',()=>part?run(part):open(p)), q=el('q','',words), strip=el('div','strip'); li.dataset.p=p; q.lang='ar'; let sh=0,so=0;
+      for(const i of own){const h=r.segs[names(p)[i]]?.[1], c=!h?'':shaky(h)?(sh++,'shaky'):(so++,'solid');strip.append(el('i',c))} strip.setAttribute('role','img'); strip.setAttribute('aria-label',`${so} solid, ${sh} shaky, ${own.length-so-sh} not tried`);
+      x.append(el('b','',p),q,el('small','',sub+(d?`, ${d.at} of ${d.q.length} done`:k===null?'':k<=0?', due now':`, in ${k} ${k===1?'day':'days'}`)),stars(part?so+sh===own.length?so/own.length:0:bestOf(p)),strip); li.append(x); u.append(li);
     }
     if(rows(s).length>1)sec.append(btn('Change what I know',()=>{cur=s;after='pages';show('mine')},'plain mchange'));
   }}
@@ -524,6 +525,8 @@ function drawPages(){
 }
 const next=()=>{const n=mineP().find(p=>p>page);n?open(n):show('pages')};
 const face=(name,url)=>[...document.fonts].some(f=>f.family===name)?Promise.resolve():fetch(url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>new FontFace(name,b).load()).then(f=>{document.fonts.add(f)});
+// one surah's part of a page it shares with others; carries on if that is the round left unfinished
+const partOf=(s,p)=>{const u=UN[p].filter(x=>PG[x].s===s&&has(x)), l=u.flatMap(got), all=mineOf(s).length===u.length, r=Object.assign(fresh('range',gather(u),all?undefined:[l[0],l.at(-1)]),{g:s},all&&{nm:[s]}), d=rangeLeft();return d&&JSON.stringify(d.q)===JSON.stringify(r.q)?d:r};
 const open=p=>run(midway(p)||fresh('page',wholePage(p)));
 async function run(round){
   const need=[...new Set(round.q.flatMap(([p,i])=>i?[p]:[p-1,p]))], t0=Date.now(), jobs=[face('hafs','fonts/hafs.woff2'),document.fonts.load('20px bas','ﭑ')]; let n=0;
