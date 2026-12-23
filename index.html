@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Quran Revision</title>
-<meta name="claude:search" content="A Quran memorisation (hifdh) game on the pages of the Madani mushaf, with Al-Fatihah, Al-Baqarah and juz' 18, 29 and 30 ready to revise. You choose the surahs you know on a spiral, a home page tracks progress and suggests what to revise, and it prepares the questions. The page starts blank with only the ayah markers and you pick the phrase that comes next from three large options, with mutashabihat, similar phrases, from surahs you know. Right answers light up green in place, with streaks and stars. White page, warm orange cards.">
+<meta name="claude:search" content="A Quran memorisation (hifdh) game on the pages of the Madani mushaf, with Al-Fatihah, Al-Baqarah and juz' 18, 29 and 30 ready to revise. You choose the juz' or surahs you know, a home page tracks progress and suggests what to revise, and it prepares the questions. The page starts blank with only the ayah markers and you pick the phrase that comes next from three large options, with mutashabihat, similar phrases, from surahs you know. Right answers light up green in place, with streaks and stars. White page, warm orange cards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{const l=JSON.parse(localStorage.getItem('hifdh-look'));if(l==='light'||l==='dark')document.documentElement.dataset.look=l}catch{} if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.dataset.app=''</script>
 <link rel="stylesheet" href="fonts.css">
@@ -84,10 +84,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-o
 #find{width:100%;font:inherit;font-size:17px;min-height:46px;border:0;border-radius:14px;padding:0 14px;background:var(--opt);color:var(--ink)}
 .quick{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 4px}
 .quick button{border:2px solid var(--line);padding:0 10px;font-size:15px;font-weight:700}
-#all{flex:1;overflow-y:auto;list-style:none;margin:0;padding:0 16px}
-#all label{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--line);cursor:pointer}
-#all input{width:24px;height:24px;accent-color:var(--good);flex:none;margin:0}
-#all b{flex:1;font-weight:700}#all b span{color:var(--soft);font-weight:400}
 #pick footer,#mine footer,#range footer{padding:10px 16px 14px;border-top:1px solid var(--line)}
 #mine .go:disabled,#range .go:disabled{opacity:.5;cursor:default}#pick footer .go,#mine footer .go,#range footer .go{width:100%;background:var(--card);color:var(--on);font-size:18px}
 #list>section{border-bottom:1px solid var(--line);padding:4px 0}#list section.open{padding-bottom:14px}
@@ -104,25 +100,31 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-o
 #prep{background:var(--card);color:var(--on);align-items:center;justify-content:center;text-align:center;padding:28px;gap:10px}
 #prep h2{margin:0}#prep p{margin:0 0 14px;max-width:26em}
 #prep .bar{width:min(280px,80%)}
-#pick header{padding:16px 18px 12px}#pick header p{margin:0}#pick h2{font-size:clamp(22px,6.7vw,28px);margin-bottom:2px}#pick footer{padding:8px 16px 12px}
-#mine h2,#range h2{font-size:clamp(22px,6.7vw,28px)}#mlist{flex:1;overflow-y:auto;list-style:none;margin:0;padding:4px 16px}
-.ticks label{display:flex;align-items:center;gap:14px;min-height:60px;border-bottom:1px solid var(--line);cursor:pointer}.ticks input{width:26px;height:26px;accent-color:var(--good);flex:none;margin:0}
-.ticks div{flex:none;line-height:1.25}.ticks .many{flex:0 1 auto;max-width:62%}.ticks b{display:block}.ticks small{font-size:14px;color:var(--soft)}.ticks q{flex:1;quotes:none;font:21px/1.6 hafs;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pick .quick{flex-wrap:nowrap;gap:6px;padding:4px 12px 8px}#pick .quick button{flex:1 0 auto;padding:0 8px}
 #now{position:absolute;left:50%;top:calc(50% + 6px);transform:translate(-50%,-50%);width:36cqmin;text-align:center;pointer-events:none;line-height:1.2}
 #now b{display:block;font-size:4.9cqmin;font-weight:800;line-height:1.1}#now span{display:block;font-size:max(12px,3.5cqmin);color:var(--soft);margin-top:4px;text-wrap:balance;white-space:pre-line}
 #nstate{font-style:normal;font-weight:700;font-size:max(12px,3.6cqmin);color:var(--soft)}#nstate.on,#nstate.part{color:var(--deep)}
-.seg{display:flex;gap:4px;background:#0002;border-radius:14px;padding:4px;margin-top:8px}.seg button{flex:1;border-radius:11px;font-weight:700;padding:0 6px}.seg [aria-pressed=true]{background:var(--opt);color:var(--ink)}
-#all small{font-size:14px;color:var(--soft)}
-.quick button{border:2px solid var(--line);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap}
-.quick button:disabled{opacity:.4;cursor:default}
 #wheel{flex:1;min-height:0;display:flex;padding:4px 8px}
 #wheel svg{overflow:visible;margin-top:12px;width:100%;height:calc(100% - 12px);touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
 #wheel{position:relative;container-type:size}
 #wheel path{fill:none;stroke-width:22}#wheel .base{stroke:var(--slot)}
-#wheel .fill{stroke:light-dark(#f58f3c,#d9742a);stroke-width:0;transition:stroke-width .18s}#wheel .fill.in{stroke-width:22}#wheel .split{stroke:var(--page);stroke-width:2.6}
-#wheel text{font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink);pointer-events:none}#wheel .on text{fill:#2e1503}#wheel .juz{font-size:10px;fill:var(--ink)}#wheel .word{text-anchor:end}
+#wheel .fill{stroke:light-dark(#f58f3c,#d9742a);stroke-width:0;transition:stroke-width .18s}#wheel .fill.in{stroke-width:22}
+#wheel text{font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink);pointer-events:none}#wheel .on text{fill:#2e1503}
 #wheel .knob{fill:var(--opt);stroke:var(--ink);stroke-width:3.5;filter:drop-shadow(0 2px 4px #0005)}
-#find{border:2px solid var(--line);margin:10px 16px 4px;width:calc(100% - 32px);flex:none}
+#ptip{margin:14px 16px 0;line-height:1.35;color:var(--soft)}#seek{display:flex;gap:8px;padding:10px 16px 4px}#seek #find{flex:1;border:2px solid var(--line)}#seek select{flex:none;margin:0;width:112px;min-height:46px;font-size:16px}
+#all{flex:1;overflow-y:auto;padding:4px 16px 16px;overscroll-behavior:contain}#all h3{margin:20px 0 8px;font-size:15px;color:var(--soft)}#all h3:first-child{margin-top:10px}#all .none{margin:16px 0}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tile{position:relative;display:flex;align-items:center;gap:6px;min-height:56px;padding:6px 8px 6px 10px;border:2px solid var(--line);border-radius:14px;background:var(--opt);cursor:pointer;line-height:1.2;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.tile input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.tile:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.tile i{font-style:normal;flex:none;min-width:1.6em;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}.tile b{font-weight:700;overflow-wrap:anywhere}.tile small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
+.tile.on{background:light-dark(#f58f3c,#d9742a);border-color:light-dark(#f58f3c,#d9742a);color:#2e1503}.tile.on i,.tile.on small{color:#2e1503}.tile.half{background:var(--slot);border-color:light-dark(#f58f3c,#d9742a)}.tile.half i,.tile.half small{color:var(--ink)}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
+#pick header{padding:16px 18px 12px}#pick header p{margin:0}#pick h2{font-size:clamp(22px,6.7vw,28px);margin-bottom:2px}#pick footer{padding:8px 16px 12px}
+#mine h2,#range h2{font-size:clamp(22px,6.7vw,28px)}#mlist{flex:1;overflow-y:auto;list-style:none;margin:0;padding:4px 16px}
+.ticks label{display:flex;align-items:center;gap:14px;min-height:60px;border-bottom:1px solid var(--line);cursor:pointer}.ticks input{width:26px;height:26px;accent-color:var(--good);flex:none;margin:0}
+.ticks div{flex:none;line-height:1.25}.ticks .many{flex:0 1 auto;max-width:62%}.ticks b{display:block}.ticks small{font-size:14px;color:var(--soft)}.ticks q{flex:1;quotes:none;font:21px/1.6 hafs;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pick .quick{flex-wrap:nowrap;gap:6px;padding:4px 12px 8px}#pick .quick button{flex:1 0 auto;padding:0 8px}
+.seg{display:flex;gap:4px;background:#0002;border-radius:14px;padding:4px;margin-top:8px}.seg button{flex:1;border-radius:11px;font-weight:700;padding:0 6px}.seg [aria-pressed=true]{background:var(--opt);color:var(--ink)}
+.quick button{border:2px solid var(--line);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap}
+.quick button:disabled{opacity:.4;cursor:default}
 .scroll{flex:1;overflow-y:auto;padding:0 16px 24px}
 .scroll h3{font-size:19px;margin:24px 0 8px;font-weight:800}
 .hello{padding:28px 2px 18px}.hello h2{margin:0;font-size:clamp(27px,8vw,34px);white-space:nowrap}
@@ -235,14 +237,15 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
       <button type="button" class="go" id="wgo">Choose my surahs</button>
     </div></div></div>
   </section>
-  <section class="screen" id="pick" aria-label="Surahs you know" hidden>
+  <section class="screen" id="pick" aria-label="What you know" hidden>
     <header>
-      <h2>Which surahs do you know?</h2>
+      <h2>What do you know?</h2>
       <div id="modes" class="seg" role="group" aria-label="How to choose"></div>
     </header>
+    <p id="ptip">Tap the surahs you know, even if it's only part of one.</p>
     <div id="wheel"><div id="now" aria-live="polite"><b id="nname"></b><span id="njuz"></span><i id="nstate"></i></div></div>
-    <input id="find" type="search" placeholder="Search by name or number" aria-label="Search surahs" autocomplete="off">
-    <ul id="all"></ul>
+    <div id="seek"><input id="find" type="search" placeholder="Search surahs" aria-label="Search surahs by name or number" autocomplete="off"><select id="jump" aria-label="Go to a juz'"></select></div>
+    <div id="all"></div>
     <div class="quick" id="quick"></div>
     <footer><button type="button" class="go" id="done"></button></footer>
   </section>
@@ -805,7 +808,7 @@ function moveWelcome(){
 
 /* Screens: surahs you know, then pages, then a moment to prepare, then the quiz */
 function show(v){ screen=v; for(const x of ['welcome','pick','mine','what','range','game','pages','settings','fb','prep'])$(x).hidden=x!==v; $('card').inert=$('mushaf').inert=v!=='quiz'; $('mushaf').style.visibility=$('card').style.visibility=v==='quiz'?'':'hidden';
-  if(v==='welcome')openWelcome(); if(v==='game'){drawSetup();$('game').querySelector('.scroll').scrollTop=0} if(v==='fb')drawFb(); if(v==='settings'){drawSettings();$('settings').querySelector('.scroll').scrollTop=0} if(v==='pages'){drawPages();$('pages').querySelector('.scroll').scrollTop=0} if(v==='what'){drawWhat();$('what').querySelector('.scroll').scrollTop=0} if(v==='range'){chosen=new Set([...chosen].filter(p=>GROUP[cur].ids.some(u=>PG[u].p===p&&has(u))));chosenS=new Set([...chosenS].filter(s=>GROUP[cur].s.includes(s)));if(by!=='p')by=GROUP[cur].s.length>1?'s':'a';drawRange();$('range').querySelector('.scroll').scrollTop=0;toJuz()} if(v==='mine'){startMine();drawMine();$('mlist').scrollTop=$('mayahs').scrollTop=0} if(v==='pick'){$('find').value='';undo=[];setMode('s')} }
+  if(v==='welcome')openWelcome(); if(v==='game'){drawSetup();$('game').querySelector('.scroll').scrollTop=0} if(v==='fb')drawFb(); if(v==='settings'){drawSettings();$('settings').querySelector('.scroll').scrollTop=0} if(v==='pages'){drawPages();$('pages').querySelector('.scroll').scrollTop=0} if(v==='what'){drawWhat();$('what').querySelector('.scroll').scrollTop=0} if(v==='range'){chosen=new Set([...chosen].filter(p=>GROUP[cur].ids.some(u=>PG[u].p===p&&has(u))));chosenS=new Set([...chosenS].filter(s=>GROUP[cur].s.includes(s)));if(by!=='p')by=GROUP[cur].s.length>1?'s':'a';drawRange();$('range').querySelector('.scroll').scrollTop=0;toJuz()} if(v==='mine'){startMine();drawMine();$('mlist').scrollTop=$('mayahs').scrollTop=0} if(v==='pick'){$('find').value='';undo=[];setMode('j')} }
 function stars(r){ const d=el('div','stars'); ROUND([r]).forEach(on=>d.append(svg(STAR,on?'on':''))); d.setAttribute('role','img'); d.setAttribute('aria-label',ROUND([r]).filter(Boolean).length+' of 3 stars'); return d; }
 const listed=a=>a.length<2?''+a[0]:a.slice(0,-1).join(', ')+' and '+a.at(-1);
 const midway=p=>{const d=load(key(p));return d&&d.at>0&&d.q.length===asks(p).length&&d.q.every(x=>sure(who(x)))?d:null};
@@ -1001,45 +1004,43 @@ function rangeText(){
   $('rall').textContent=chosen.size===unitsOf(mineOf(cur)).length?'Clear':'Select all';
   whole($('rgo'));
 }
-/* Picker: one ribbon wound into a spiral, by surah or by juz', filled by going round it. Tap a section to add or remove
-   it. Drag from an empty section to add, or from a filled one to remove. The handle works like a slider: forwards adds,
-   back removes. The angle is followed rather than the distance from the centre, so a finger can cut corners. */
+/* Picker. By juz': the 30 juz' as one ribbon wound into a spiral, filled by going round it. Tap a section to add or remove it. Drag from an empty
+   section to add, or from a filled one to remove. The handle works like a slider: forwards adds, back removes. The angle is followed rather than the
+   distance from the centre, so a finger can cut corners. By surah: every surah as a tile under the juz' it starts in. A juz' is several surah
+   parts and a surah can run over several juz', so both views show the same choice and either can be partly chosen. */
 const snap=(k=new Set(known))=>({k,p:new Set(pages),s:new Map(some)});
-let head=null, undo=[], drag=null, mode='s'; const WHEELS={};
-function spiral(k,N){
+let head=null, undo=[], drag=null, mode='j', WHEEL;
+{
+  const N=30;
   const R0=162, R1=80, W=22, END=2.5*2*Math.PI, S=3000, len=[0], rad=t=>R0-(R0-R1)*t/END; for(let i=1;i<=S;i++)len.push(len[i-1]+rad(END*i/S)*END/S);
   const L=len[S], tAt=g=>{let a=0,b=S;while(b-a>1){const m=a+b>>1;len[m]<=g?a=m:b=m}return END*(a+(g-len[a])/(len[b]-len[a]))/S}, xy=t=>[180+rad(t)*Math.sin(t),180-rad(t)*Math.cos(t)];
   const NS='http://www.w3.org/2000/svg', mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
-  const g=mk('svg',{viewBox:'0 0 360 360',role:'img','aria-label':(k==='s'?'All 114 surahs along a spiral, from Al-Fatihah on the outside to An-Nas in the middle.':"The 30 juz' along a spiral.")+' The List button gives the same choices as tick boxes.'}); g.setAttribute('hidden',''); $('wheel').prepend(g);
+  const g=mk('svg',{viewBox:'0 0 360 360',role:'img','aria-label':"The 30 juz' along a spiral, from juz' 1 on the outside to juz' 30 in the middle. By surah gives the same choices as tick boxes."}); $('wheel').prepend(g);
   const line=(a,b)=>{let d='';const n=Math.max(2,Math.ceil((b-a)/3));for(let i=0;i<=n;i++){const [x,y]=xy(tAt(a+(b-a)*i/n));d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return d};
-  // long surahs get a longer piece, so the juz' that start inside them have room to show
-  const wt=n=>k==='s'?1+.6*(OF.s[n].length-1):1, cum=[0]; for(let n=1;n<=N;n++)cum.push(cum[n-1]+wt(n)); const at=n=>L*cum[n]/cum[N];
+  const at=n=>L*n/N;
   const secAt=t=>{const f=Math.max(0,Math.min(S-1,t/END*S)), i=Math.min(S-1,Math.floor(f)), l=len[i]+(len[i+1]-len[i])*(f-i); let n=1; while(n<N&&at(n)<=l)n++; return n};
-  const secs=[], bars=[], tags=[], pol=(t,q)=>[180+q*Math.sin(t),180-q*Math.cos(t)];
-  for(let n=1;n<=N;n++){ const a=at(n-1), b=at(n), u=OF[k][n], e=mk('g',{'data-k':k+n}), g0=k==='j'?1.4:.4, t=tAt((a+b)/2);
+  const secs=[];
+  for(let n=1;n<=N;n++){ const a=at(n-1), b=at(n), u=OF.j[n], e=mk('g',{'data-k':'j'+n}), g0=1.4, t=tAt((a+b)/2);
     e.append(mk('path',{d:line(a+g0,b-g0),class:'base'}));
-    u.forEach((i,m)=>{ const x=a+(b-a)*m/u.length, y=a+(b-a)*(m+1)/u.length; e.append(mk('path',{d:line(x+(m?0:g0),y-(m===u.length-1?g0:0)),class:'fill','data-i':i})); if(k==='s'&&(i===0||PARTS[i-1].j!==PARTS[i].j))bars.push([PARTS[i].j,x]); });
-    g.append(e); secs.push({e,t,u:[...e.querySelectorAll('.fill')]}); if(k==='j'){const [x,y]=xy(t),m=mk('text',{x,y});m.textContent=n;e.append(m)} }
-  for(const [j,l] of bars){ const t=tAt(l), o=tAt(Math.min(L,l+5)), [x1,y1]=pol(t,rad(t)-W/2-.5), [x2,y2]=pol(t,rad(t)+W/2+.5), [x,y]=pol(o,rad(o)+W/2+6.2), m=mk('text',{x,y,class:'juz','data-j':j}); m.textContent=j;
-    if(j>1)g.append(mk('path',{d:`M${x1} ${y1}L${x2} ${y2}`,class:'split'})); tags.push(m); if(j===1){const w=mk('text',{x:x-7,y,class:'juz word'});w.textContent="Juz'";tags.push(w)} }
-  const knob=mk('circle',{r:11.5,class:'knob'}); g.append(knob,...tags);
+    u.forEach((i,m)=>{ const x=a+(b-a)*m/u.length, y=a+(b-a)*(m+1)/u.length; e.append(mk('path',{d:line(x+(m?0:g0),y-(m===u.length-1?g0:0)),class:'fill','data-i':i})); });
+    g.append(e); secs.push({e,t,u:[...e.querySelectorAll('.fill')]}); const [x,y]=xy(t),m=mk('text',{x,y});m.textContent=n;e.append(m); }
+  const knob=mk('circle',{r:11.5,class:'knob'}); g.append(knob);
   const pt=e=>{const m=g.getScreenCTM();return [(e.clientX-m.e)/m.a-180,(e.clientY-m.f)/m.d-180]}, ang=([x,y])=>Math.atan2(x,-y);
   g.onpointerdown=e=>{ if(drag||e.button)return; const p=pt(e), d=Math.hypot(...p), a=(ang(p)+2*Math.PI)%(2*Math.PI); let t=null, off=22; for(let i=0;i<3;i++){const q=a+i*2*Math.PI, o=Math.abs(rad(q)-d);if(q<END+.25&&o<off){off=o;t=Math.min(q,END)}} if(t===null&&a>6&&Math.abs(R0-d)<22)t=0; if(t===null)return;
     const n=secAt(t);
-    const h=head||1, kn=xy(secs[h-1].t), onKnob=head&&state(k,h)==='on'&&Math.hypot(kn[0]-180-p[0],kn[1]-180-p[1])<18;
-    try{g.setPointerCapture(e.pointerId)}catch{} const from=onKnob?h:n; drag={id:e.pointerId,k,from,to:from,tap:n,knob:onKnob,add:state(k,from)!=='on',was:new Set(known),t:onKnob?secs[h-1].t:t,a:ang(p),moved:false,x:e.clientX,y:e.clientY}; if(!onKnob)paint(); };
+    const h=head||1, kn=xy(secs[h-1].t), onKnob=head&&state('j',h)==='on'&&Math.hypot(kn[0]-180-p[0],kn[1]-180-p[1])<18;
+    try{g.setPointerCapture(e.pointerId)}catch{} const from=onKnob?h:n; drag={id:e.pointerId,from,to:from,tap:n,knob:onKnob,add:state('j',from)!=='on',was:new Set(known),t:onKnob?secs[h-1].t:t,a:ang(p),moved:false,x:e.clientX,y:e.clientY}; if(!onKnob)paint(); };
   g.onpointermove=e=>{ if(!drag||e.pointerId!==drag.id)return; if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return; const p=pt(e); if(Math.hypot(...p)<22)return; drag.moved=true;
     let d=(ang(p)-drag.a)%(2*Math.PI); if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI; drag.a=ang(p); drag.t+=d; const n=secAt(drag.t); if(n!==drag.to){drag.to=n;paint()} };
-  g.onpointerup=g.onpointercancel=e=>{ if(!drag||e.pointerId!==drag.id)return; if(drag.knob&&!drag.moved){drag.knob=false;drag.from=drag.to=drag.tap;drag.add=state(k,drag.tap)!=='on';paint()} undo.push(snap(drag.was)); drag=null; tally(true); };
-  WHEELS[k]={secs,g,put:n=>{const [x,y]=xy(secs[n-1].t);knob.setAttribute('cx',x);knob.setAttribute('cy',y)}};
+  g.onpointerup=g.onpointercancel=e=>{ if(!drag||e.pointerId!==drag.id)return; if(drag.knob&&!drag.moved){drag.knob=false;drag.from=drag.to=drag.tap;drag.add=state('j',drag.tap)!=='on';paint()} undo.push(snap(drag.was)); drag=null; tally(true); };
+  WHEEL={secs,put:n=>{const [x,y]=xy(secs[n-1].t);knob.setAttribute('cx',x);knob.setAttribute('cy',y)}};
 }
-spiral('s',114); spiral('j',30);
 const setAll=(k,n,on)=>OF[k][n].forEach(i=>on?known.add(i):known.delete(i));
-function paint(){ const {from,to,knob}=drag, a=Math.min(from,to), z=Math.max(from,to), back=knob&&to<from; known=new Set(drag.was); for(let n=back?a+1:a;n<=z;n++)setAll(drag.k,n,knob?!back:drag.add); head=to; wheel(); }
-const span=n=>{const u=OF.j[n], a=PARTS[u[0]], z=PARTS[u.at(-1)], nx=PARTS[u.at(-1)+1], end=nx?.s===z.s?' '+(nx.a-1):''; return a===z?`${SURAHS[a.s-1]} ${a.a} to ${nx.a-1}`:`${SURAHS[a.s-1]}${a.a>1?' '+a.a:''} to ${SURAHS[z.s-1]}${end}`};
+function paint(){ const {from,to,knob}=drag, a=Math.min(from,to), z=Math.max(from,to), back=knob&&to<from; known=new Set(drag.was); for(let n=back?a+1:a;n<=z;n++)setAll('j',n,knob?!back:drag.add); head=to; marks(); }
+const TICK={on:'chosen',part:'partly chosen','':'not chosen'}, span=n=>{const u=OF.j[n], a=PARTS[u[0]], z=PARTS[u.at(-1)], nx=PARTS[u.at(-1)+1], end=nx?.s===z.s?' '+(nx.a-1):''; return a===z?`${SURAHS[a.s-1]} ${a.a} to ${nx.a-1}`:`${SURAHS[a.s-1]}${a.a>1?' '+a.a:''} to ${SURAHS[z.s-1]}${end}`};
 const juzText=n=>{const u=OF.s[n], a=PARTS[u[0]].j, z=PARTS[u.at(-1)].j; return `Juz' ${a}${a===z?'':z===a+1?' and '+z:' to '+z}`};
 /* Which pages of the surah do you know? Asked after the surahs, since a surah is often only part learnt. All its pages
-   and the surah chosen on the spiral always mean the same thing. */
+   and the surah chosen in the picker always mean the same thing. */
 /* `draft` holds the ayahs ticked so far, as "surah:ayah". Ticking a page and choosing ayahs both change it, so either view shows the other's choice. */
 let draft=new Set(), picked=new Set(), how='p', ms=0, parts=[];
 const at=(u,a)=>PG[u].s+':'+a, inDraft=u=>ayahs(u).filter(a=>draft.has(at(u,a))), put=(u,on)=>{for(const a of ayahs(u))on?draft.add(at(u,a)):draft.delete(at(u,a))}, draftOf=s=>pagesIn(s).flatMap(inDraft), fullPages=()=>new Set(rows(cur).filter(x=>x.ids.every(u=>inDraft(u).length===ayahs(u).length)).map(x=>x.p));
@@ -1069,31 +1070,35 @@ function mineText(){
   const us=pagesIn(ms), f=us.filter(u=>inDraft(u).length===ayahs(u).length).map(u=>PG[u].p), h=us.filter(u=>inDraft(u).length&&!f.includes(PG[u].p)).map(u=>PG[u].p), say=(l,w)=>`${w}${l.length===1?'page':'pages'} ${listed(runs(l).map(([a,z])=>a===z?a:z===a+1?`${a} and ${z}`:`${a} to ${z}`))}`; // tells someone who thinks in ayahs which pages those are
   const t=[f.length&&say(f,''),h.length&&say(h,'part of ')].filter(Boolean).join(', and '); $('mnote').textContent=t?`That is ${t}.`:'';
 }
-const TICK={on:'chosen',part:'partly chosen','':'not chosen'};
-function wheel(){
-  const w=WHEELS[mode], n=mySurahs().length;
-  if(w){ w.secs.forEach(({e,u},i)=>{const c=state(mode,i+1);e.classList.toggle('on',c==='on');e.classList.toggle('part',c==='part');u.forEach(f=>f.classList.toggle('in',known.has(+f.dataset.i)))}); w.put(head||1);
-    $('nname').textContent=!head?'Swipe round':mode==='s'?SURAHS[head-1]:`Juz' ${head}`;
-    $('njuz').textContent=!head?n?'to change what you know':"to choose what you know":mode==='s'?`Surah ${head}\n${juzText(head)}`:span(head);
-    $('nstate').textContent=!head?'':mode==='s'&&BOOK[head]&&state('s',head)!=='on'&&OF.s[head].every(i=>partPages(i).length)&&pagesIn(head).some(has)?byAyah(pagesIn(head))||`${pagesIn(head).filter(has).length} of ${BOOK[head].length} pages`:TICK[state(mode,head)]; $('nstate').className=head?state(mode,head):''; }
+// shows what is known now without redrawing the tiles, so nothing moves under the finger
+function marks(){
+  for(const c of $('all').querySelectorAll('input')){ const s=state('s',+c.dataset.n), l=c.parentNode, m=l.querySelector('small'); c.checked=s==='on'; c.indeterminate=s==='part'; l.classList.toggle('on',s==='on'); l.classList.toggle('half',s==='part'); m.textContent=s==='part'?'Part of it':m.dataset.t; }
+  const n=mySurahs().length; WHEEL.secs.forEach(({e,u},i)=>{const c=state('j',i+1);e.classList.toggle('on',c==='on');e.classList.toggle('part',c==='part');u.forEach(f=>f.classList.toggle('in',known.has(+f.dataset.i)))}); WHEEL.put(head||1);
+  $('nname').textContent=head?`Juz' ${head}`:'Tap or swipe'; $('njuz').textContent=head?span(head):"the juz' you know"; $('nstate').textContent=head?TICK[state('j',head)]:''; $('nstate').className=head?state('j',head):'';
   $('done').textContent=n?'Continue':'Continue without any'; $('undo').disabled=!undo.length;
 }
-function setMode(m){ mode=m; head=null; const l=m==='l'; $('wheel').hidden=l; for(const k in WHEELS)WHEELS[k].g.toggleAttribute('hidden',k!==m); $('find').hidden=$('all').hidden=!l; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m)); drawPick(); $('all').scrollTop=0; }
+function setMode(m){ mode=m; head=null; const s=m==='s'; $('wheel').hidden=s; $('ptip').hidden=$('seek').hidden=$('all').hidden=!s; $('find').value=''; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m)); drawPick(); $('all').scrollTop=0; }
+function tile(n){
+  const l=el('label','tile'), c=el('input'), d=el('span'), m=el('small'); c.type='checkbox'; c.id='s'+n; c.dataset.n=n; m.dataset.t=OF.s[n].length>1?juzText(n):'';
+  c.onchange=()=>{undo.push(snap());setAll('s',n,state('s',n)!=='on');tally(true)}; d.append(el('b','',SURAHS[n-1]),m); l.append(c,el('i','',n),d); return l;
+}
+const LISTS=[]; for(let j=1;j<=30;j++){ const s=SURAHS.map((_,i)=>i+1).filter(n=>PARTS[OF.s[n][0]].j===j); s.length?LISTS.push({j:[j],s}):LISTS.at(-1).j.push(j); } // each surah once, where it starts. No surah starts in juz' 2 or 5, so those share a title
 function drawPick(){
-  const q=$('find').value.toLowerCase().replace(/[^a-z0-9]/g,''), u=$('all'); u.textContent='';
-  if(mode==='l')SURAHS.forEach((name,i)=>{ const n=i+1; if(q&&String(n)!==q&&!name.toLowerCase().replace(/[^a-z]/g,'').includes(q))return;
-    const li=el('li'), l=el('label'), c=el('input'), b=el('b'); c.type='checkbox'; c.id='s'+n; c.checked=state('s',n)==='on'; c.indeterminate=state('s',n)==='part'; c.onchange=()=>{undo.push(snap());setAll('s',n,c.checked);tally(true)};
-    b.append(el('span','',n+' '),name); l.append(c,b,el('small','',juzText(n))); li.append(l); u.append(li); });
-  if(mode==='l'&&!u.children.length)u.append(el('li','','No surah by that name.'));
-  wheel();
+  const u=$('all'); u.textContent='';
+  if(mode==='j')return marks();
+  const q=$('find').value.toLowerCase().replace(/[^a-z0-9]/g,'');
+  for(const g of LISTS){ const l=g.s.filter(n=>!q||String(n)===q||SURAHS[n-1].toLowerCase().replace(/[^a-z]/g,'').includes(q)); if(!l.length)continue;
+    const h=el('h3','',`Juz' ${g.j.join(' and ')}`), d=el('div','tiles'); h.id='juz'+g.j[0]; for(const n of l)d.append(tile(n)); u.append(h,d); }
+  if(!u.children.length)u.append(el('p','none','No surah by that name.'));
+  marks();
 }
 const tidy=()=>{for(const u of [...pages])if(known.has(PG[u].part)){pages.delete(u);some.delete(u)}}; // a part ticked whole needs no single pages
-function tally(changed){ tidy(); jot(); if(changed){write(KT,Date.now());sync()} wheel(); }
-const bulk=f=>()=>{undo.push(snap());f();head=null;tally(true);drawPick()};
+function tally(changed){ tidy(); jot(); if(changed){write(KT,Date.now());sync()} marks(); }
+const bulk=f=>()=>{undo.push(snap());f();head=null;tally(true)};
 $('quick').append(btn('Select all',bulk(()=>PARTS.forEach((_,i)=>known.add(i)))),btn('Clear',bulk(()=>{known.clear();pages.clear();some.clear()})));
-{const b=btn('Undo',()=>{const k=undo.pop();if(!k)return;known=k.k;pages=k.p;some=k.s;head=null;tally(true);drawPick()});b.id='undo';$('quick').append(b)}
-for(const [m,l] of [['s','By surah'],['j',"By juz'"],['l','List']]){const b=btn(l,()=>setMode(m));b.dataset.m=m;$('modes').append(b)}
-$('find').oninput=drawPick; $('change').onclick=()=>show('pick'); $('choose').onclick=()=>{gm='fill';show('game')};
+{const b=btn('Undo',()=>{const k=undo.pop();if(!k)return;known=k.k;pages=k.p;some=k.s;head=null;tally(true)});b.id='undo';$('quick').append(b)}
+for(const [m,l] of [['j',"By juz'"],['s','By surah']]){const b=btn(l,()=>setMode(m));b.dataset.m=m;$('modes').append(b)}
+$('find').oninput=()=>{drawPick();$('all').scrollTop=0}; $('jump').append(Object.assign(el('option','','Go to'),{value:''}),...LISTS.map(g=>Object.assign(el('option','',`Juz' ${g.j.join(' and ')}`),{value:g.j[0]}))); $('jump').onchange=()=>{const v=$('jump').value;$('jump').value='';if(!v)return;$('find').value='';drawPick();const h=$('juz'+v);$('all').scrollTop+=h.getBoundingClientRect().top-$('all').getBoundingClientRect().top-6}; $('change').onclick=()=>show('pick'); $('choose').onclick=()=>{gm='fill';show('game')};
 $('wback').onclick=()=>show(mineP().length?'pages':'pick'); $('wchange').onclick=()=>show('pick'); $('rback').onclick=()=>show('what'); $('rmine').onclick=()=>{after='range';show('mine')};
 for(const [m,l] of [['s','By surah'],['p','By page'],['a','By ayah']]){const b=btn(l,()=>{by=m;drawRange()});b.dataset.m=m;$('by').append(b)}
 $('rall').onclick=()=>{chosen=new Set(chosen.size===unitsOf(mineOf(cur)).length?[]:unitsOf(mineOf(cur)));drawRange()}; $('afrom').onchange=()=>{if(+$('ato').value<+$('afrom').value)$('ato').value=$('afrom').value;rangeText()}; $('ato').onchange=()=>{if(+$('ato').value<+$('afrom').value)$('afrom').value=$('ato').value;rangeText()};
