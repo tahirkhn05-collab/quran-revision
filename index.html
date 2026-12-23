@@ -743,6 +743,7 @@ function drawSetup(){
 /* The welcome: a page of the mushaf that scrolling empties, fills, turns and tests */
 let W=null;
 async function openWelcome(){
+  if(read(SEEN)){ const e=$('wwords').lastElementChild; e.firstChild.textContent='Ready?'; e.lastChild.textContent='Your surahs and progress are just as you left them.'; $('wgo').textContent="Let's go"; } // someone who used the app before there was a welcome sees it once
   $('wscroll').scrollTop=0; const H=$('app').clientHeight; $('wstage').style.height=H+'px'; $('wtrack').style.height=H*3.6+'px'; wt=0; moveWelcome();
   if(!W){ try{ await Promise.all([face('hafs','fonts/hafs.woff2'),document.fonts.load('20px bas','ﭑ'),...[1,2].flatMap(p=>[face('p'+p,`fonts/${p}.woff2`),DATA[p]?0:fetch(`pages/${p}.json`).then(r=>r.json()).then(d=>{DATA[p]=d})])]) }catch{return}
     const leaf=p=>{const d=el('div','leaf');d.style.setProperty('--pf','p'+p);for(const L of DATA[p].lines){const l=el('div','line'+(L==='B'?' bas':typeof L==='string'?' head2':''));if(L==='B')l.textContent='ﭑﭒﭓﭔ';else if(typeof L==='string')l.textContent=L;else for(const w of L){if(w.s===undefined){l.append(el('span','',w.g));continue}const g=el('span','gap');g.dataset.s=w.s;g.append(el('span','wd',w.g));l.append(g)}d.append(l)}return d};
@@ -1057,7 +1058,7 @@ function boot(d){
   known=dec(read(KNOWN)); pages=readPages(read(KP)); some=readSome(read(KA)); asked=readAsked(read(ASKED),read(KP)); settle();
   if(!read(NM)&&read(SEEN))write(NONAME,(read(NONAME)||0)+1);
   face('hafs','fonts/hafs.woff2').catch(()=>{}); connect();
-  const back=d?.screen==='quiz'&&d.slot&&load(d.slot); if(back)run(back); else d?.screen==='pages'||read(SEEN)?home():show(read(MET)?'pick':'welcome');
+  const back=d?.screen==='quiz'&&d.slot&&load(d.slot); if(back)run(back); else !read(MET)&&d?.screen!=='pages'?show('welcome'):d?.screen==='pages'||read(SEEN)?home():show('pick');
   const ro=new ResizeObserver(()=>{if(screen==='quiz')fit()}); ro.observe($('app'));
 }
 const hot=window.claude?.hot; hot?.snapshot?.(()=>({screen,slot:st&&slotOf(st)}));
