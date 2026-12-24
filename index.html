@@ -28,7 +28,9 @@ body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.4 Nunito,"SF P
 #app{position:relative;height:100%;max-width:620px;margin:auto;overflow:hidden}
 #mushaf{height:100%;background:var(--page);display:flex;flex-direction:column;padding:8px 14px;overflow:hidden}
 #mushaf header,#mushaf footer{display:flex;justify-content:space-between;flex:none;color:var(--soft);font-size:14px;position:relative;z-index:1;background:var(--page)}
-#mushaf header{margin-top:-8px;padding:8px 0 4px;background:linear-gradient(to top,transparent 5px,var(--page) 5px)}#mushaf footer{justify-content:center;margin-bottom:-8px;padding-bottom:8px;background:linear-gradient(transparent 4px,var(--page) 4px)}
+#mushaf header::before{content:"";position:absolute;inset:auto 0 100%;height:60px;background:var(--page)}#mushaf.slide{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.pmore{display:block;width:100%;min-height:44px;margin:-4px 0 4px;color:inherit;font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+#mushaf header{margin:-8px -14px 0;padding:8px 14px 4px;background:linear-gradient(to top,transparent 5px,var(--page) 5px)}#mushaf footer{justify-content:center;margin-bottom:-8px;padding-bottom:8px;background:linear-gradient(transparent 4px,var(--page) 4px)}
 h1{font:inherit;margin:0}
 #lines{flex:1;display:flex;flex-direction:column;align-items:center;direction:rtl;min-height:0;position:relative;user-select:none;-webkit-user-select:none;transition:transform .35s}
 .head2{justify-content:center;border:1.5px solid var(--deep);border-radius:.5em;color:var(--deep);max-height:1.7em;margin-block:.15em;font-size:.95em}
@@ -108,7 +110,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-o
 .pltasks{list-style:none;margin:0;padding:0;display:grid;gap:9px}.pltasks li{display:flex;gap:11px;font-weight:600;line-height:1.3}.pltasks i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #ffffff66}.pltasks .done i{background:var(--metal);border-color:var(--metal);color:var(--metalon)}.pltasks svg{display:block;width:18px;fill:currentColor}.pltasks small{display:block;font-size:14px;font-weight:500;opacity:.82}.pltasks .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #plmore,#pshow{display:block;margin:18px auto 0;color:var(--deep)}#pshow{margin-top:26px}#pwhich{margin-top:8px}#pwhich .pnote{text-align:center;text-wrap:balance}
 .plbar{display:flex;align-items:center;justify-content:space-between}#pldots{display:flex;gap:6px;padding-right:2px}#pldots i{width:8px;height:8px;border-radius:4px;background:var(--line)}#pldots .past{background:var(--acc);opacity:.55}#pldots .on{width:24px;background:var(--acc)}#plan h2{outline:none;font-size:27px}#plan header{padding-bottom:4px}
-#plbody{padding-top:8px}.plin{animation:plin .22s both cubic-bezier(.2,.8,.2,1)}@keyframes plin{0%{opacity:0;transform:translateX(18px)}}#plbody .seg{margin:12px 0}.plist{display:grid;gap:10px}#plbody h3{margin:20px 0 10px;font-size:17px}#plbody h3:first-child{margin-top:4px}
+#plbody{padding-top:8px}.plin{animation:plin .22s both cubic-bezier(.2,.8,.2,1)}@keyframes plin{0%{opacity:0;transform:translateX(18px)}}#plbody .seg{margin:12px 0}.plown{display:grid;gap:10px;margin-top:10px;padding:14px 16px;border-radius:18px;background:var(--track);scroll-margin-bottom:12px}.plown label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}.plown select{flex:none;width:158px;margin:0}.plist{display:grid;gap:10px}#plbody h3{margin:20px 0 10px;font-size:17px}#plbody h3:first-child{margin-top:4px}
 .plpick{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:2px solid var(--line);border-radius:18px;padding:12px 16px;min-height:64px;font-weight:700;line-height:1.3}.plpick small{display:block;font-size:15px;font-weight:500;color:var(--soft);margin-top:2px}.plpick:disabled{opacity:.55;cursor:default}.plpick[aria-pressed=true],.plpick[aria-checked=true]{border-color:var(--pri);background:var(--track)}
 .plpick>i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--soft);display:grid;place-items:center}.plpick[aria-checked=true]>i{background:var(--pri);border-color:var(--pri);color:var(--prion)}.plpick>i svg{width:20px;fill:currentColor}.plpart{justify-self:start;margin:-9px 0 -5px 39px;padding:0 6px;font-size:15px;font-weight:700;color:var(--deep);text-decoration:underline;text-underline-offset:3px}
 .pldays{display:grid;grid-template-columns:repeat(7,1fr);margin:4px -4px 0}.pldays button{padding:0;display:grid;place-items:center;min-height:48px}.pldays span{width:min(44px,100% - 4px);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700}.pldays [aria-pressed=true] span{background:var(--pri);border-color:var(--pri);color:var(--prion)}.plsum{margin:8px 0 0;text-align:center;font-size:15px;color:var(--soft);min-height:1.4em}
@@ -592,9 +594,25 @@ function place(){
   const c=$('card'), was=cardAt; c.style.top=''; placeCard(); const now=cardAt=innerWidth>=1000?null:c.offsetTop;
   if(st.kind==='turn'&&was!==null&&now!==null&&Math.abs(now-was)>40&&!calm.matches&&c.animate)c.animate([{transform:`translateY(${was-now}px)`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
-let cardAt=null;
+let cardAt=null, pan=null; // pan: how far a page too tall for the screen can be slid
+function slide(y,glide){
+  const b=$('lines'), m=$('card').querySelector('.pmore'); pan.y=Math.max(pan.min,Math.min(0,y)); b.style.transition=glide&&!calm.matches?'':'none'; b.style.transform=pan.y?`translateY(${pan.y}px)`:'';
+  if(m)m.textContent=pan.y>pan.min+1?'Show the rest of the ayah':'Back to the start of the ayah';
+}
+// an ayah taller than the space left by the card: start from the words given, not from its end. True when it did
+function tallAyah(c,b){
+  const now=[...b.querySelectorAll('.now')], hot=now.length?now:[...b.querySelectorAll('.new')]; if(!hot.length)return false;
+  const top0=b.offsetTop, line=e=>top0+e.parentNode.offsetTop, lh=hot[0].parentNode.offsetHeight, H=$('app').clientHeight, gap=(parseFloat(getComputedStyle(c).getPropertyValue('--clear'))||8)-8;
+  const a=Math.min(...hot.map(line)), z=Math.max(...hot.map(line))+lh, cue=[...b.querySelectorAll(`[data-s="${Math.min(...hot.map(e=>+e.dataset.s))-1}"]:not(.hid)`)].map(line);
+  let from=cue.length?Math.max(Math.min(...cue),a-3*lh):a, room=H-c.offsetHeight-14-top0; const most=Math.max(room,$('num').offsetTop-c.offsetHeight-14-gap)+4;
+  if(room<2*lh||z-from<=most||$('opts')&&z-a<=most)return false;
+  c.classList.remove('top'); const say=c.querySelector('.say');
+  if(say?.querySelector('.yes')){ const m=btn('',()=>slide(pan.y>pan.min+1?pan.y-Math.max(lh,room-lh):pan.start,true),'pmore'); say.before(m); room=H-c.offsetHeight-14-top0; }
+  from=Math.max(from,a-Math.max(0,room-lh)); const y=top0-from; pan={start:y,min:Math.min(y,top0+room-z)}; slide(y); $('mushaf').classList.add('slide'); return true;
+}
 function placeCard(){
   const c=$('card'), b=$('lines'), t=[...document.querySelectorAll('.now,.new,.look')];
+  pan=null; b.style.transition=''; $('mushaf').classList.remove('slide'); c.querySelector('.pmore')?.remove();
   if(!t.length||innerWidth>=1000){c.classList.remove('top');b.style.transform='';return}
   const ls=[...new Set(t.map(e=>e.parentNode))], lh=ls[0].offsetHeight, top0=b.offsetTop;
   const a=top0+ls[0].offsetTop, z=top0+ls.at(-1).offsetTop+lh, H=$('app').clientHeight, h=c.offsetHeight+14, gap=(parseFloat(getComputedStyle(c).getPropertyValue('--clear'))||8)-8;
@@ -602,6 +620,7 @@ function placeCard(){
     c.classList.add('top'); const lines=[...new Set([...b.querySelectorAll('[data-s]:not(.hid):not(.look)')].map(e=>e.parentNode))], fb=lines.length?top0+lines.at(-1).offsetTop+lh:0;
     if(fb&&!cardsNow()&&a-fb>=c.offsetHeight+16){ c.style.top=fb+(a-fb-c.offsetHeight)/2+'px'; b.style.transform=''; return; } // reciting needs little room: it fits between the first ayah and the last
     const y=Math.max(0,Math.min(h+gap-a,$('num').offsetTop-z)); b.style.transform=y?`translateY(${y}px)`:''; return; }
+  if(tallAyah(c,b))return;
   const up=Math.max(0,z-(H-h)), down=Math.max(0,h+gap-(a-lh));   // from the top, keep the line before it in view too
   // what is being asked for comes first: never slide it off the foot of the page, or leave it under the card or the header, to keep the reading in view
   const must=[...document.querySelectorAll('.now')], m=(must.length?must:t).map(e=>e.parentNode.offsetTop), first=top0+Math.min(...m), low=Math.max(0,Math.min(down,$('num').offsetTop-z));
@@ -900,7 +919,7 @@ function moveWelcome(){
    w: {m: 'all', or 'j' or 's' with ks, which ones}, g: {game: {n: how much a day, way}}}. Nothing is ticked off by hand: what is done is read from the
    scores, so playing any game counts, and a missed day adds nothing to the next.
    td, today only and only on this device: d the date, i whose turn it is, ok whether that was started, any revising on a day off, back the mistakes to bring back */
-const TD='hifz-today', GS=['fill','turn','spot'], DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], LV=[['A little',{fill:1,turn:1,spot:3}],['Steady',{fill:2,turn:2,spot:5}],['A lot',{fill:4,turn:4,spot:10}]], MAXBACK={fill:10,turn:3,spot:5};
+const TD='hifz-today', GS=['fill','turn','spot'], DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], LV=[['Light',{fill:1,turn:1,spot:3}],['Steady',{fill:3,turn:3,spot:8}],['Intensive',{fill:5,turn:5,spot:15}]], MOST={fill:20,turn:20,spot:40}, MAXBACK={fill:10,turn:3,spot:5};
 let td=read(TD), planOn=false; // planOn: the round being played was started from the plan
 const savePlan=p=>{pl={...p,t:Math.max(Date.now(),(pl?.t||0)+1)};write(PL,pl);sync()}, dawn=()=>new Date().setHours(0,0,0,0), hasPlan=()=>!!pl&&!pl.off;
 const amount=(g,n)=>`${n} ${g==='fill'?'page':g==='turn'?'page turn':'ayah'}${n===1?'':'s'}`, wayName=(g,w)=>w==='cards'?'flashcards':g==='fill'?'recite first':'from memory';
@@ -980,7 +999,7 @@ function drawPlan(){ // the box at the top of Home
 /* Making and changing the plan: one question at a time. dr: the plan as it is being answered; pq: {l: the questions to ask, k: which one now,
    i: which item it is about, g: one game's own page, was: the plan to go back to when a single answer is being changed} */
 let dr=null, pq=null, plFrom='pages';
-const STEPS=['what','how','way','days','much'], fresh1=()=>({id:Date.now().toString(36),from:Date.now(),w:{m:'s',ks:[]},g:{fill:{n:2,way}}}), copy=x=>JSON.parse(JSON.stringify(x)), pairs=()=>dr.items.reduce((n,it)=>n+Object.keys(it.g).length,0);
+const STEPS=['what','how','way','days','much'], fresh1=()=>({id:Date.now().toString(36),from:Date.now(),w:{m:'s',ks:[]},g:{fill:{n:LV[1][1].fill,way}}}), copy=x=>JSON.parse(JSON.stringify(x)), pairs=()=>dr.items.reduce((n,it)=>n+Object.keys(it.g).length,0);
 function newPlan(){ plFrom=screen==='settings'?'settings':'pages'; dr={items:[fresh1()],days:[1,2,3,4,5],mode:'all',back:true}; pq={l:STEPS,k:0,i:0,made:true}; show('plan'); }
 function editPlan(){ plFrom=screen==='settings'?'settings':'pages'; dr=copy(pl); pq={l:['check'],k:0,i:0}; show('plan'); }
 const planDeep=()=>(plFrom==='settings'?2:1)+(pq?.made&&!pq.l.includes('check')?pq.k:(pq?.made?STEPS.length:0)+(pq?.was?1+pq.k:0));
@@ -990,7 +1009,7 @@ const askOne=(l,i,g)=>{pq={l,k:0,i,g,was:copy(dr),made:pq.made};drawPl(true)};
 function planNext(){
   const q=pq.l[pq.k], it=dr.items[pq.i];
   if(q==='check'){ if(pq.made){td=null;localStorage.removeItem(TD);savePlan({...dr,new1:dayKey()})} return show(plFrom==='settings'&&!pq.made?'settings':'pages'); }
-  if(q==='what'){ const ids=[...scopeIn(it.w).ids]; isTold(ids); ids.forEach(u=>told.add(u)); write(TOLD,[...told]); const was=pq.was?.items[pq.i]; if(!was||JSON.stringify(was.w)!==JSON.stringify(it.w)){it.from=Date.now();it.end=0} for(const g of GS)if(it.g[g]&&!canPlay(it,g))delete it.g[g]; if(!Object.keys(it.g).length)it.g.fill={n:2,way}; }
+  if(q==='what'){ const ids=[...scopeIn(it.w).ids]; isTold(ids); ids.forEach(u=>told.add(u)); write(TOLD,[...told]); const was=pq.was?.items[pq.i]; if(!was||JSON.stringify(was.w)!==JSON.stringify(it.w)){it.from=Date.now();it.end=0} for(const g of GS)if(it.g[g]&&!canPlay(it,g))delete it.g[g]; if(!Object.keys(it.g).length)it.g.fill={n:LV[1][1].fill,way}; }
   if(pq.k<pq.l.length-1){pq.k++;return drawPl(true)}
   if(!pq.made)savePlan(copy(dr)); toCheck();
 }
@@ -1014,8 +1033,11 @@ function drawPl(move){
   if(q==='way')body=[ways(G)];
   if(q==='days'){ const d=el('div','pldays'); d.setAttribute('role','group'); d.setAttribute('aria-label','Days'); d.append(...[1,2,3,4,5,6,0].map(n=>{const on=dr.days.includes(n), x=btn('',()=>{dr.days=on?dr.days.filter(y=>y!==n):[...dr.days,n];drawPl()});x.append(el('span','',DAYS[n][0]));x.dataset.k='d'+n;x.setAttribute('aria-label',DAYS[n]);x.setAttribute('aria-pressed',on);return x}));
     body=[d,el('p','plsum',dr.days.length?daysSay(dr.days):'')]; const n=pairs(); if(n>1)body.push(el('h3','',dr.items.length>1?`You have ${n} games in your plan`:`You picked ${n} games`),list(row('all','All of them each day','More each day, and quicker to finish',dr.mode==='all',()=>{dr.mode='all'}),row('turns','Take turns','One game a day, so each day is shorter',dr.mode==='turns',()=>{dr.mode='turns'}))); ready=dr.days.length>0; if(!ready)go='Pick at least one day'; }
-  if(q==='much')body=[list(...LV.map(([h,n],i)=>{const a=G.map(g=>amount(g,n[g]));return row('l'+i,h,a.length<2?a[0]:a.slice(0,-1).join(', ')+(dr.mode==='turns'?' or ':' and ')+a.at(-1),level1(it)===i,()=>G.forEach(g=>{it.g[g].n=n[g]}))}))];
-  if(q==='one'){ const g=pq.g; body=[el('h3','','How much each time?'),list(...LV.map(([,n],i)=>row('l'+i,amount(g,n[g]),'',it.g[g].n===n[g],()=>{it.g[g].n=n[g]}))),el('h3','','How do you want to answer?'),ways([g])]; if(G.length>1)body.push(btn('Take this game out',()=>{delete it.g[g];planNext()},'pllink')); }
+  // three ready amounts, then the reader's own: a number for each game
+  const levels=(l,at,gs)=>{ const own=pq.own||at<0, d=el('div','plown'); d.append(...gs.map(g=>{const s=el('select'), h=el('label','',gs.length>1?GAMES[g].name:'How many?'); for(let n=1;n<=Math.max(MOST[g],it.g[g].n);n++)s.append(Object.assign(el('option','',amount(g,n).replace('page turn','turn')),{value:n})); s.value=it.g[g].n; s.dataset.k='n'+g; s.onchange=()=>{it.g[g].n=+s.value;pq.own=true;drawPl()}; h.append(s); return h}));
+    return [list(...l.map(([h,small,n],i)=>row('l'+i,h,small,!own&&at===i,()=>{pq.own=false;gs.forEach(g=>{it.g[g].n=n[g]})})),row('own','My own amount',own?'':gs.length>1?'Pick a number for each game':'Pick any number',own,()=>{pq.own=true;pq.see=true})),...own?[d]:[]] };
+  if(q==='much')body=levels(LV.map(([h,n])=>{const a=G.map(g=>amount(g,n[g]));return [h,a.length<2?a[0]:a.slice(0,-1).join(', ')+(dr.mode==='turns'?' or ':' and ')+a.at(-1),n]}),level1(it),G);
+  if(q==='one'){ const g=pq.g; body=[el('h3','','How much each time?'),...levels(LV.map(([,n])=>[amount(g,n[g]),'',n]),LV.findIndex(([,n])=>n[g]===it.g[g].n),[g]),el('h3','','How do you want to answer?'),ways([g])]; if(G.length>1)body.push(btn('Take this game out',()=>{delete it.g[g];planNext()},'pllink')); }
   if(q==='check'){ go=pq.made?'Start my plan':'Done';
     const line=(k,l,v,fn)=>{const x=btn('',fn,'plline');x.dataset.k=k;x.append(el('span','',l),el('small','',v),el('i','go1'));return x};
     body=dr.items.map((x,i)=>{ const c=el('div','plcard'), h=btn('',()=>askOne(['what'],i),'plline plhead'); h.dataset.k='w'+i; h.append(el('b','',itemName(x.w)),el('i','go1')); h.setAttribute('aria-label',`Change ${itemName(x.w)}`); c.append(h,...GS.filter(g=>x.g[g]).map(g=>line('g'+i+g,GAMES[g].name,`${amount(g,x.g[g].n)}, ${wayName(g,x.g[g].way)}`,()=>askOne(['one'],i,g))),line('h'+i,'Add or remove games','',()=>askOne(['how'],i)));
@@ -1026,6 +1048,7 @@ function drawPl(move){
     if(!pq.made)body.push(pq.sure?(()=>{const d=el('div','plsure'), t=el('div','two');d.append(el('p','','Remove your plan? Your scores and progress stay.'));t.append(btn('Remove it',()=>{savePlan({off:1});show(plFrom)},'link'),btn('Keep it',()=>{pq.sure=0;drawPl()},'plain'));d.append(t);return d})():btn('Remove my plan',()=>{pq.sure=1;drawPl();$('plbody').scrollTop=1e6},'pllink')); }
   b.replaceChildren(...body); $('plgo').textContent=go; $('plgo').disabled=!ready;
   if(move){ b.scrollTop=0; b.classList.remove('plin'); void b.offsetWidth; b.classList.add('plin'); $('pltitle').focus({preventScroll:true}); trail(); } else if(was)b.querySelector(`[data-k="${was}"]`)?.focus({preventScroll:true});
+  if(pq.see){pq.see=false;b.querySelector('.plown')?.scrollIntoView({block:'end',behavior:calm.matches?'auto':'smooth'})}
 }
 
 /* Screens: surahs you know, then pages, then a moment to prepare, then the quiz */
@@ -1346,7 +1369,10 @@ const ask=on=>{$('sure').hidden=!on;$('reset').hidden=on;if(on)$('sure').scrollI
 $('reset').onclick=()=>ask(true); $('nowipe').onclick=()=>ask(false);
 $('wipe').onclick=()=>{const t=Date.now();wipe(t);write(KT,t);write(LOG,log);ask(false);show('pick');sync(0)}; $('done').onclick=()=>{ write(SEEN,1); tidy(); jot(); home(); };
 
-$('sound').onclick=()=>setSound(!sound); $('later').onclick=()=>{write(NONAME,9);drawHome()}; for(const b of $('tabs').children)b.onclick=()=>b.dataset.v==='pages'?home():show(b.dataset.v); $('namer').onclick=()=>{const on=$('rename').hidden;$('rename').hidden=!on;$('namer').setAttribute('aria-expanded',on);if(on)$('nm2').focus()}; $('pshow').onclick=()=>{const on=$('pwhich').hidden;openWhich(on);if(on)$('pwhich').scrollIntoView({block:'end',behavior:calm.matches?'auto':'smooth'})}; $('plback').onclick=()=>planBack(); $('plgo').onclick=planNext; $('plmore').onclick=()=>newPlan(); $('toplan').onclick=()=>hasPlan()?editPlan():newPlan(); $('tolook').onclick=()=>show('looks'); $('lback').onclick=()=>show('settings'); for(const b of document.querySelectorAll('.play'))b.onclick=()=>{gm=b.dataset.g;const sc=scopeOf(gm);played(gm)&&!sc.know&&start1()||show('game')}; $('tofb').onclick=()=>show('fb'); $('towhy').onclick=()=>show('why'); $('yback').onclick=()=>show('settings'); $('fback').onclick=()=>show('settings'); $('fform').onsubmit=sendFb; $('ftext').oninput=$('fmail').oninput=()=>{$('fsay').textContent=''}; $('fmore').onclick=()=>drawFb(); $('fhome').onclick=home;
+$('sound').onclick=()=>setSound(!sound); $('later').onclick=()=>{write(NONAME,9);drawHome()}; for(const b of $('tabs').children)b.onclick=()=>b.dataset.v==='pages'?home():show(b.dataset.v); $('namer').onclick=()=>{const on=$('rename').hidden;$('rename').hidden=!on;$('namer').setAttribute('aria-expanded',on);if(on)$('nm2').focus()}; { const m=$('mushaf'); let at=null; // slide a tall ayah with a finger, the mouse or its wheel
+  m.onpointerdown=e=>{if(pan&&e.isPrimary&&!e.button){at=e.clientY-pan.y;try{m.setPointerCapture(e.pointerId)}catch{}}}; m.onpointermove=e=>{if(at!==null&&pan&&e.isPrimary)slide(e.clientY-at)}; m.onpointerup=m.onpointercancel=()=>at=null;
+  m.addEventListener('wheel',e=>{if(pan){e.preventDefault();slide(pan.y-e.deltaY)}},{passive:false}); }
+$('pshow').onclick=()=>{const on=$('pwhich').hidden;openWhich(on);if(on)$('pwhich').scrollIntoView({block:'end',behavior:calm.matches?'auto':'smooth'})}; $('plback').onclick=()=>planBack(); $('plgo').onclick=planNext; $('plmore').onclick=()=>newPlan(); $('toplan').onclick=()=>hasPlan()?editPlan():newPlan(); $('tolook').onclick=()=>show('looks'); $('lback').onclick=()=>show('settings'); for(const b of document.querySelectorAll('.play'))b.onclick=()=>{gm=b.dataset.g;const sc=scopeOf(gm);played(gm)&&!sc.know&&start1()||show('game')}; $('tofb').onclick=()=>show('fb'); $('towhy').onclick=()=>show('why'); $('yback').onclick=()=>show('settings'); $('fback').onclick=()=>show('settings'); $('fform').onsubmit=sendFb; $('ftext').oninput=$('fmail').oninput=()=>{$('fsay').textContent=''}; $('fmore').onclick=()=>drawFb(); $('fhome').onclick=home;
 $('askname').onsubmit=e=>{e.preventDefault();$('nm').blur();keepName($('nm').value);drawHome()}; $('rename').onsubmit=e=>{e.preventDefault();$('nm2').blur();keepName($('nm2').value);drawSettings();$('namer').focus()}; $('nm2').oninput=()=>{$('rename').querySelector('button').textContent='Save'};
 $('gturn').onclick=()=>{gm='turn';show('game')}; $('gspot').onclick=()=>{gm='spot';show('game')}; $('gback').onclick=()=>show('pages'); $('ggo').onclick=()=>{tell(scopeOf(gm));start1()};
 // starts the game that is set up in gm; false when nothing fits it any more
