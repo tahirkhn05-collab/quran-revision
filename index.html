@@ -429,10 +429,10 @@ const whole1=l=>{l.turn??={};l.spot??={};l.tests??={};return l}; whole1(log);
 const rec=p=>log.pages[p]??={segs:{},rounds:[],best:0};
 // an ayah whose cuts were changed gets new names, so scores for its old phrases are not mistaken for new ones
 const names=p=>SHAPE[p].flatMap(([a,n,r])=>[...Array(n)].map((_,j)=>a+'.'+j+(r?'abcdefgh'[r]:''))), who=([p,i])=>AT[p][i]; // in page order; the first is given
-const shaky=h=>h.slice(-2).includes('0'), weakOf=p=>names(p).map((k,i)=>[k,i]).filter(([k,i])=>i&&sure(AT[p][i])&&shaky(rec(p).segs[k]?.[1]||''));
+const shaky=h=>/[0h]/.test(h.slice(-2)), weakOf=p=>names(p).map((k,i)=>[k,i]).filter(([k,i])=>i&&sure(AT[p][i])&&shaky(rec(p).segs[k]?.[1]||''));
 function note([p,i],ok){ const k=names(p)[i], r=rec(p), now=Date.now(), d=log.days[dayKey()]??=[0,0]; r.segs[k]=[now,((r.segs[k]?.[1]||'')+(ok?1:0)).slice(-5)]; d[0]++; if(ok)d[1]++; }
 function noteGame([p,i,t],ok){ const turn=st.kind==='turn', m=turn?log.turn:log.spot, k=turn?p:[p,names(p)[i],t].join('_'), d=log.days[dayKey()]??=[0,0]; while(d.length<4)d.push(0);
-  m[k]=[Date.now(),((m[k]?.[1]||'')+(ok?1:0)).slice(-5)]; d[0]++; if(ok)d[1]++; d[turn?2:3]++; }
+  m[k]=[Date.now(),((m[k]?.[1]||'')+(ok?1:helped().includes(id([p,i,t]))&&!st.missed.includes(id([p,i,t]))?'h':0)).slice(-5)]; d[0]++; if(ok)d[1]++; d[turn?2:3]++; } // 1 right, 0 missed, h right but only with a hint
 const keep=()=>{write(LOG,log);sync()};
 // Rounds that covered all of the page that is known now; learning more of it puts it back to not yet done
 const full=p=>rec(p).rounds.filter(x=>x[2]>=asks(p).length), bestOf=p=>rec(p).rounds.length?Math.max(0,...full(p).map(x=>x[1]/x[2])):rec(p).best||0;
@@ -633,7 +633,7 @@ function land(){ // the answer goes on the page, and the round moves on
   }
   timer=setTimeout(()=>{busy=false;draw()},done||i===0?750:450);
 }
-function start(s){ clearTimeout(timer); busy=false; shown=hint=bare1=late=-1; step=0; st=fresh(s.kind,s.q,s.span); prepare(); save(); go('quiz'); }
+function start(s){ clearTimeout(timer); busy=false; shown=hint=bare1=carry=late=-1; step=0; st=fresh(s.kind,s.q,s.span); prepare(); save(); go('quiz'); }
 function go(v){ view=v; draw(); }
 function draw(){ if(busy){clearTimeout(timer);busy=false} if(st.game)return drawGame(); const c=st.q[st.at]||st.q.at(-1); turnTo(st.at<st.q.length&&c[1]===0?c[0]-1:c[0]); drawPage(); drawCard(); fit(); }
 
@@ -652,13 +652,13 @@ const extras=()=>{const d=el('div','set2'), b=btn(sound?'Sound: on':'Sound: off'
    When it runs out the answer is shown and nothing moves on until the reader taps, so walking away costs one question. */
 // Reading time. The clock waits while there is new text to read before answering: 1 to 3 seconds, longer for more words. Nothing new, no wait.
 const words=()=>document.querySelectorAll('#lines [data-s]:not(.hid)').length, readFor=(n,least)=>Math.max(least,Math.min(3000,1000+100*n));
-const toRead=()=>st.game&&!step&&hint!==st.at&&words()?readFor(words(),1000):0;
+const toRead=()=>st.game&&!step&&hint!==st.at&&carry!==st.at&&words()?readFor(words(),1000):0;
 const limit=()=>st?set.time[st.game?st.kind:'fill']||0:0; let clk={}, late=-1; // late: the question that ran out of time
 const waiting=()=>screen==='quiz'&&view==='quiz'&&!busy&&!document.hidden&&st&&st.at<st.q.length&&late!==st.at&&(st.game?bare1!==st.at:!recite||shown===st.at||plans[st.at].out.size>0);
 const RING=2*Math.PI*16;
 function clockFace(){ const c=$('clock'); if(!c)return; const n=limit(); c.lastChild.textContent=Math.max(0,Math.ceil(clk.left/1000)); c.querySelector('circle+circle').style.strokeDashoffset=RING*(1-Math.max(0,clk.left/(n*1000))); }
 function clock(){ const n=limit(), d=el('div'); d.id='clock'; d.setAttribute('role','timer'); d.innerHTML=`<svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="16"/><circle cx="19" cy="19" r="16" stroke-dasharray="${RING}"/></svg><span></span>`; d.lastChild.textContent=n; return d; }
-setInterval(()=>{ const n=limit(), now=performance.now(); if(!n||!waiting()){clk.last=now;return} const k=[st.at,step,hint===st.at,n].join();
+setInterval(()=>{ const n=limit(), now=performance.now(); if(!n||!waiting()){clk.last=now;return} const k=[st.at,step,hint===st.at,carry===st.at,n].join();
   if(clk.st!==st||clk.k!==k)clk={st,k,left:n*1000,last:now,wait:toRead()}; else{const d=Math.min(400,now-clk.last);clk.last=now;if(clk.wait>0)clk.wait-=d;else clk.left-=d} $('clock')?.classList.toggle('wait',clk.wait>0); clockFace(); if(clk.left<=0)timeUp(); },100);
 function timeUp(){ late=st.at; if(st.game&&!cardsNow())return reveal(); const me=id(st.q[st.at]); if(!st.missed.includes(me))st.missed.push(me); st.streak=0; save(); draw(); }
 function lateCard(c,s,next){ const o=el('div'), a=el('div','opt right'); o.id='opts'; a.lang='ar'; a.append(el('span','',s.t)); o.append(a); const p=el('p','',"Time's up. This was the answer."); p.setAttribute('role','status'); c.append(p,o,btn('Next',next,'go next')); }
@@ -666,9 +666,11 @@ function lateCard(c,s,next){ const o=el('div'), a=el('div','opt right'); o.id='o
 /* Two more games, played on the same page and card.
    'turn': the reader sees how a page starts and ends, and recalls how the next one begins. q holds [next page, 0].
    'spot': one place at random with the rest of the page blank. q holds [page, phrase, 'start' or 'end'] of an ayah.
-   way: 'cards' picks from three options, 'voice' recites, looks, and marks themselves; a hint turns one question into cards. */
+   way: 'cards' picks from three options, 'voice' recites, looks, and marks themselves; a hint gives the next part as one card, and the rest is still recited. */
 const GAMES={fill:{name:'Fill the Page',text:'Bring back a blank page, phrase by phrase.',go:'Start'},turn:{name:'Turn the Page',text:'You see how a page ends. Remember how the next page begins.',go:'Start'},spot:{name:'Spot Test',text:'You land somewhere on a blank page. Carry on from there to the end of the ayah.',go:'Start'}};
 const WAY='hifz-way', MET='hifdh-welcomed', calm=matchMedia('(prefers-reduced-motion:reduce)');
+const helped=()=>st.helped??=[]; // questions answered with a hint. They are not counted as right, and are kept to practise
+let carry=-1; // the question whose hint has been used, now being carried on from memory
 let gm='turn', way=read(WAY)==='voice'?'voice':'cards', hint=-1, bare1=-1, step=0; // hint, bare1: the question whose options, or answer, the reader has asked to see
 const round2=(kind,q,way)=>Object.assign(fresh(kind,q),{game:1,way});
 const turnable=p=>!!AT[p-1]&&ended(p-1)&&sure(AT[p][0]), turnState=p=>{const h=log.turn[p]?.[1];return !h?'':shaky(h)?'shaky':'solid'}; // the turn into page p
@@ -703,16 +705,16 @@ function deal(kind,j=scopeOf(kind),n=set.count[kind]){ // n: how many, 0 for all
   const l=shuffle(spotsIn(j)), seen=new Set(), one=l.filter(x=>!seen.has(x[0])&&seen.add(x[0])); return [...one,...l.filter(x=>!one.includes(x))].slice(0,n||l.length); // a new page each time while there are enough
 }
 const again1=(kind,q)=>run(Object.assign(round2(kind,q,way),{retry:1})); // practice on chosen questions: not a test, so its score is not kept
-const missedSpots=()=>Object.entries(log.spot).filter(x=>x[1][1].endsWith('0')).sort((a,b)=>b[1][0]-a[1][0]).flatMap(([k])=>{const [p,n,t]=k.split('_'), i=AT[p]?names(p).indexOf(n):-1;return i>0&&sure(AT[p][i])&&sure(AT[p][i-1])?[[+p,i,t]]:[]});
+const missedSpots=()=>Object.entries(log.spot).filter(x=>/[0h]$/.test(x[1][1])).sort((a,b)=>b[1][0]-a[1][0]).flatMap(([k])=>{const [p,n,t]=k.split('_'), i=AT[p]?names(p).indexOf(n):-1;return i>0&&sure(AT[p][i])&&sure(AT[p][i-1])?[[+p,i,t]]:[]});
 const ayahAt=(p,i)=>AT[p].flatMap((x,m)=>x.a===AT[p][i].a&&x.s===AT[p][i].s&&sure(x)?[m]:[]);
 // a Spot Test question on flashcards goes on, phrase by phrase, to the end of the ayah. step: which phrase of it is being asked
 const steps=([p,i,t])=>st.kind==='turn'?[i]:t==='start'?ayahAt(p,i):st.way==='voice'?ayahAt(p,i).slice(1):[i], part1=()=>{const c=st.q[st.at];return [c[0],steps(c)[step]]}, more=()=>step<steps(st.q[st.at]).length-1;
 const planNow=()=>{const c=part1(), P=plans[st.at];return st.kind==='turn'||P?.ph===c[1]?P:plans[st.at]=Object.assign(plan(st.at,c),{ph:c[1]})};
-const onward=()=>{step++;late=-1;draw()};
+const onward=()=>{if(st.way==='voice'){hint=-1;carry=st.at}else step++;late=-1;draw()};
 // what a question shows: the page, the phrases in view, the gap, and the phrases the answer puts back
 function scene(c,cards){
   const [p,i,t]=c; if(st.kind==='turn'){const e=ayahAt(p-1,AT[p-1].length-1);return {pg:p-1,vis:[...(sure(AT[p-1][0])?ayahAt(p-1,0):[]),...e],now:[],look:e,on:p,ans:ayahAt(p,0)}}
-  const me=ayahAt(p,i); if(!cards){const vis=t==='start'?ayahAt(p,i-1):me.slice(0,1);return {pg:p,vis,now:me.filter(m=>!vis.includes(m)),look:vis,on:p,ans:me}}
+  const me=ayahAt(p,i); if(!cards){const vis=t==='start'?ayahAt(p,i-1):me.slice(0,1), h=carry===st.at?steps(c)[0]:-1;if(h>=0){vis.push(h);return {pg:p,vis,now:me.filter(m=>!vis.includes(m)),lit:bare1===st.at?[]:[h],look:[h],on:p,ans:me}} return {pg:p,vis,now:me.filter(m=>!vis.includes(m)),look:vis,on:p,ans:me}}
   const S=steps(c), n=S[step], vis=[...(t==='start'?ayahAt(p,i-1):[]),...me.filter(m=>m<n)]; return {pg:p,vis,now:[n],rest:S.slice(step+1),look:step?[]:vis,lit:step?[S[step-1]]:[],on:p,ans:me};
 }
 const blank=c=>{const s=scene(c,true);return new Set(AT[c[0]].map((_,m)=>m).filter(m=>s.pg!==c[0]||!s.vis.includes(m)))};
@@ -730,24 +732,25 @@ function drawGame(){
 function gameCard(){
   const c=$('card'), cur=st.q[st.at], head=el('div','head'), list=el('div','list'); c.textContent='';
   if(view==='menu'){ head.append(el('strong','',GAMES[st.kind].name)); c.append(head,list); const other=st.way==='cards'?'voice':'cards';
-    list.append(btn('Home',()=>show('pages')),extras(),btn(other==='cards'?'Switch to flashcards':'Switch to reciting from memory',()=>{st.way=way=other;write(WAY,way);hint=bare1=-1;step=0;go('quiz')}),btn('Back to the game',()=>go('quiz'),'go')); return; }
-  if(!cur){ const n=st.q.length, k=st.missed.length, r=(n-k)/n, stars=el('div','stars');
+    list.append(btn('Home',()=>show('pages')),extras(),btn(other==='cards'?'Switch to flashcards':'Switch to reciting from memory',()=>{st.way=way=other;write(WAY,way);hint=bare1=carry=-1;step=0;go('quiz')}),btn('Back to the game',()=>go('quiz'),'go')); return; }
+  if(!cur){ const n=st.q.length, again=st.q.filter(x=>st.missed.includes(id(x))||helped().includes(id(x))), k=again.length, h=k-st.missed.length, r=(n-k)/n, stars=el('div','stars');
     [r>=.5,r>=.8,!k].forEach((on,i)=>{const x=svg(STAR,on?'on':'');x.style.animationDelay=i*.15+'s';stars.append(x)});
-    head.append(el('strong','',`${n-k} of ${n} right`),stars); c.append(head,el('p','',k?`Longest streak ${st.top}. ${st.kind==='turn'?'The turns you missed are marked':'The ayahs you missed are waiting'} in My progress.`:`Longest streak ${st.top}. Not one slip, ma sha Allah.`),list); list.className='two';
-    if(k)list.append(btn(`Try missed (${k})`,()=>again1(st.kind,st.q.filter(x=>st.missed.includes(id(x)))),'go')); else list.append(btn('Play again',()=>run(round2(st.kind,deal(st.kind),st.way)),'go'));
+    head.append(el('strong','',`${n-k} of ${n} right`),stars); c.append(head,el('p','',k?`${h?`${h} needed a hint${k>h?`, ${k-h} missed`:''}. `:''}Longest streak ${st.top}. ${st.kind==='turn'?`${k===1?'It is':'They are'} marked`:`${k===1?'It is':'They are'} waiting`} in My progress.`:`Longest streak ${st.top}. Not one slip, ma sha Allah.`),list); list.className='two';
+    if(k)list.append(btn(`${h?'Try again':'Try missed'} (${k})`,()=>again1(st.kind,again),'go')); else list.append(btn('Play again',()=>run(round2(st.kind,deal(st.kind),st.way)),'go'));
     list.append(btn('Home',()=>show('pages'),'opt2')); return; }
   const w=who(cur), [p,i,t]=cur, voice=!cardsNow(), many=UN[p].length>1||st.kind==='spot'&&new Set(st.q.map(x=>who(x).s)).size>1, of=many?' of '+NAME(w.s):'';
   const strong=el('strong','',st.kind==='turn'?w.a===1&&!w.j?`A new surah: how does ${NAME(w.s)} begin?`:`How does page ${p} begin?`:voice&&t==='start'?`Recite all of ayah ${w.a}${of}`:`Complete ayah ${w.a}${of}`);
   whole(strong);
-  if(st.kind==='spot'&&!voice){ const n=steps(cur).length; strong.append(' ',el('small','',(n>1?`Part ${step+1} of ${n}. `:'')+(t==='start'&&!step?n>1?'How does it begin?':'Which one is it?':more()?"What's next?":'How does it end?'))); } // the title asks for the whole ayah, the line below for the part being answered
+  if(st.kind==='spot'&&!voice){ const n=steps(cur).length, tip=st.way==='voice'; strong.append(' ',el('small','',(tip?'Your hint. ':n>1?`Part ${step+1} of ${n}. `:'')+(t==='start'&&!step?n>1?'How does it begin?':'Which one is it?':more()?"What's next?":'How does it end?'))); } // the title asks for the whole ayah, the line below for the part being answered
   strong.id='ask'; strong.setAttribute('aria-live','polite'); head.append(strong);
   const k=el('span','streak'); k.id='streak'; k.hidden=st.streak<2; const f=svg(FLAME); f.style.cssText='width:20px;fill:currentColor'; k.append(f,el('span','',st.streak)); head.append(k); if(limit()&&late!==st.at&&bare1!==st.at)head.append(clock()); head.append(menuBtn());
   const bar=el('div','bar'), fill=el('i'); fill.style.width=(st.at+step/steps(cur).length)/st.q.length*100+'%'; bar.append(fill); bar.setAttribute('role','img'); bar.setAttribute('aria-label',`Question ${st.at+1} of ${st.q.length}`); c.append(head,bar);
   if(!voice&&late===st.at){ lateCard(c,seg(part1()),()=>more()?onward():gameLand(false,0)); return; }
   if(!voice){ const o=el('div'), P=planNow(), s=seg(part1()); o.id='opts'; for(const x of P.order){const b=btn('',()=>gamePick(x,b),'opt');b.dataset.ok=x===s?1:0;b.lang='ar';b.append(el('span','',x.t));if(P.out.has(x))rule(b,x);o.append(b)} c.append(o); return; }
   const say=el('div','say');
-  if(bare1===st.at){ c.append(el('p','',(late===st.at?"Time's up. ":'')+(st.kind==='spot'?'Did you get all of it?':'Did you get it?'))); say.append(btn('I missed it',()=>settleIt(false)),btn('I got it',()=>settleIt(true),'yes')); }
-  else{ c.append(el('p','',st.kind==='turn'?'Recite it out loud, then check.':t==='start'?'Say the whole ayah out loud, then check.':'Carry on out loud to the end of the ayah, then check.')); say.append(btn('Give me a hint',()=>{hint=st.at;step=0;draw()}),btn('Show the answer',()=>reveal(),'go')); }
+  if(bare1===st.at){ c.append(el('p','',(late===st.at?"Time's up. ":'')+(carry===st.at?'Did you get the rest?':st.kind==='spot'?'Did you get all of it?':'Did you get it?'))); say.append(btn('I missed it',()=>settleIt(false)),btn('I got it',()=>settleIt(true),'yes')); }
+  else if(carry===st.at){ c.append(el('p','','Now carry on from memory to the end of the ayah, then check.')); say.append(btn('Show the answer',()=>reveal(),'go')); }
+  else{ c.append(el('p','',st.kind==='turn'?'Recite it out loud, then check.':t==='start'?'Say the whole ayah out loud, then check.':'Carry on out loud to the end of the ayah, then check.')); say.append(btn('Give me a hint',()=>{hint=st.at;step=0;const me=id(cur);if(!helped().includes(me))helped().push(me);save();draw()}),btn('Show the answer',()=>reveal(),'go')); }
   c.append(say);
 }
 function gamePick(x,b){
@@ -755,16 +758,17 @@ function gamePick(x,b){
   if(x!==seg([p,i])){ plans[st.at].out.add(x); rule(b,x); if(!st.missed.includes(me))st.missed.push(me); st.mix.push({p,i,t:x.t,f:from(x)}); st.streak=0; $('streak').hidden=true; place(); return; }
   b.classList.add('right'); ding(); document.querySelectorAll('.opt').forEach(e=>e.inert=true);
   if(more()){ busy=true; calmCard(); timer=setTimeout(()=>{busy=false;onward()},420); return; }
-  gameLand(!st.missed.includes(me),260);
+  gameLand(clean(me),260);
 }
+const clean=me=>!st.missed.includes(me)&&!helped().includes(me);
 const calmCard=()=>document.querySelectorAll('#clock,.next').forEach(e=>e.remove());
 function gameLand(ok,ms){
   if(busy)return; busy=true; calmCard();
-  timer=setTimeout(()=>{ busy=false; uncover(()=>{ busy=true; const n=st.at; tick(ok); timer=setTimeout(()=>{busy=false;draw()},st.kind==='turn'?readFor(words(),2000):1000) }) },ms);
+  timer=setTimeout(()=>{ busy=false; uncover(()=>{ busy=true; const n=st.at; tick(ok,late===n?'missed':''); timer=setTimeout(()=>{busy=false;draw()},st.kind==='turn'?readFor(words(),2000):1000) }) },ms);
 }
 function reveal(){ if(busy)return; bare1=st.at; uncover(()=>{gameCard();fit()}); }
-function tick(ok){ const c=st.q[st.at], me=id(c); if(!ok&&!st.missed.includes(me))st.missed.push(me); if(ok){st.streak++;st.top=Math.max(st.top,st.streak)}else st.streak=0; noteGame(c,ok); st.at++; step=0; if(st.at===st.q.length&&st.kind==='spot'&&!st.retry){log.tests[Date.now()]=[st.q.length-st.missed.length,st.q.length];for(const k of Object.keys(log.tests).sort((a,b)=>b-a).slice(60))delete log.tests[k]} keep(); document.querySelector('.bar i').style.width=st.at/st.q.length*100+'%'; }
-function settleIt(ok){ if(busy)return; if(ok)ding(); tick(ok); draw(); }
+function tick(ok,how){ const c=st.q[st.at], me=id(c); if(!ok&&!st.missed.includes(me)&&!(helped().includes(me)&&how!=='missed'))st.missed.push(me); if(!clean(me))ok=false; if(ok){st.streak++;st.top=Math.max(st.top,st.streak)}else if(st.missed.includes(me))st.streak=0; noteGame(c,ok); st.at++; step=0; if(st.at===st.q.length&&st.kind==='spot'&&!st.retry){log.tests[Date.now()]=[st.q.filter(x=>clean(id(x))).length,st.q.length];for(const k of Object.keys(log.tests).sort((a,b)=>b-a).slice(60))delete log.tests[k]} keep(); document.querySelector('.bar i').style.width=st.at/st.q.length*100+'%'; }
+function settleIt(ok){ if(busy)return; if(ok)ding(); tick(ok,ok?'':'missed'); draw(); }
 // put the answer on the page: in place, or by turning to the next page
 function uncover(then){
   const s=scene(st.q[st.at],cardsNow()), b=$('lines'), lay=()=>{setPage(s.on,s.pg===s.on?[...s.vis,...s.ans]:s.ans,{lit:s.pg===s.on?s.now:s.ans});fit()};
@@ -792,7 +796,7 @@ function drawSetup(){
   if(sc.know){ part('gkhow','gkspan',w.know,sc.know,'All of it'); $('gtell').hidden=!sc.know.part; }
   if(w.m!=='any'){ part('ghow','gspan',w,sc.recap,'All'); const g=w.m==='s'?w.k:'j'+w.k; $('gmore').hidden=!!sc.know||!GROUP[g]; $('gmore').onclick=()=>{cur=g;after='game';show('mine')}; }
   // how to answer: Fill the Page can hold the options back until the reader has recited
-  const ways=fill?[['cards','Flashcards','Pick what comes next from three options.'],['voice','Recite first','Say it out loud, then the three options appear.']]:[['cards','Flashcards','Pick the answer from three options.'],['voice','From memory','Say it out loud, check the answer, then mark yourself. You can ask for a hint.']], on=fill?recite?'voice':'cards':way;
+  const ways=fill?[['cards','Flashcards','Pick what comes next from three options.'],['voice','Recite first','Say it out loud, then the three options appear.']]:[['cards','Flashcards','Pick the answer from three options.'],['voice','From memory','Say it out loud, check the answer, then mark yourself. A hint gives you the next part.']], on=fill?recite?'voice':'cards':way;
   seg3('gways',ways,on,k=>{if(fill){recite=k==='voice';write('hifz-recite',recite)}else{way=k;write(WAY,k)}}); $('gwayt').textContent=ways.find(x=>x[0]===on)[2];
   const q=fill?fillRound(sc):null, n=fill?q?q.q.length-q.at:0:gm==='turn'?turnsIn(sc).length:spotsIn(sc).length, few=COUNTS.filter(c=>c<n), was=set.count[gm];
   $('gcount').hidden=fill; if(!fill)$('gcount').replaceChildren('How many?',drop([...few.map(c=>[c,c+(gm==='turn'?' pages':' ayahs')]),[0,`All ${n}`]],was&&was<n?was:0,v=>{set.count[gm]=v;write(CH,set)}));
@@ -877,7 +881,7 @@ function drawTurns(){
   const by={}; for(const p of turnsIn())(by[juzOf(AT[p][0].u)]??=[]).push(p); const js=Object.keys(by).map(Number), stuck=js.flatMap(j=>by[j]).filter(p=>turnState(p)==='shaky'); if(openT===null&&js.length)openT=js.find(j=>by[j].some(p=>turnState(p)))??js[0];
   $('tstuck').hidden=!stuck.length; $('tstuck').textContent=stuck.length===1?'Practise the one you got stuck on':'Practise the ones you got stuck on'; $('tstuck').onclick=()=>again1('turn',stuck.map(p=>[p,0]));
   $('tlist').replaceChildren(...js.map(j=>{ const d=el('details'), s=el('summary','',`Juz' ${j}`), strip=el('div','strip'), g=el('div','links'); d.dataset.j=j; d.open=openT===j; d.ontoggle=()=>{if(d.open){openT=j;for(const o of $('tlist').children)if(o!==d)o.open=false}else if(openT===j)openT=0};
-    for(const p of by[j]){ const c=turnState(p), b=btn(`${p-1}–${p}`,()=>again1('turn',[[p,0]]),c); b.dataset.p=p; b.setAttribute('aria-label',`Page ${p-1} to ${p}, ${c==='solid'?'carried on':c==='shaky'?'got stuck':'not tried yet'}`); g.append(b); strip.append(el('i',c)); }
+    for(const p of by[j]){ const c=turnState(p), b=btn(`${p-1}–${p}`,()=>again1('turn',[[p,0]]),c); b.dataset.p=p; b.setAttribute('aria-label',`Page ${p-1} to ${p}, ${c==='solid'?'carried on':c==='shaky'?'got stuck or needed a hint':'not tried yet'}`); g.append(b); strip.append(el('i',c)); }
     s.append(svg('M8 4l9 8-9 8z'),strip); d.append(s,g); return d; }));
   if(!js.length)$('tlist').replaceChildren(el('p','pnote','You need two pages in a row that you know.'));
 }
@@ -887,7 +891,7 @@ function drawSpots(){
   $('snote').textContent=T.length?'Your latest tests, newest on the right.':'Your scores will show here after your first Spot Test.'; $('scores').hidden=!T.length;
   $('scores').replaceChildren(...T.map(([k,n])=>{const li=el('li'), d=el('div'), i=el('i');i.style.height=Math.max(3,k/n*100)+'%';d.append(i);li.append(d,el('small','',`${k}/${n}`));li.setAttribute('aria-label',`${k} of ${n} right`);return li}));
   $('sbox').hidden=!miss.length; $('sagain').textContent=miss.length===1?'Try it again':miss.length>20?'Try the latest 20 again':'Try them all again'; $('sagain').onclick=()=>again1('spot',miss.slice(0,20));
-  $('smiss').replaceChildren(...l.map(c=>{const x=who(c), li=el('li'), s=el('span','',`${NAME(x.s)}, ayah ${x.a}`), b=btn('Try',()=>again1('spot',[c]));s.append(el('small','',`Page ${c[0]}`));b.setAttribute('aria-label',`Try ${NAME(x.s)}, ayah ${x.a}`);li.append(s,b);return li}));
+  $('smiss').replaceChildren(...l.map(c=>{const x=who(c), li=el('li'), s=el('span','',`${NAME(x.s)}, ayah ${x.a}`), b=btn('Try',()=>again1('spot',[c]));s.append(el('small','',`Page ${c[0]}${log.spot[[c[0],names(c[0])[c[1]],c[2]].join('_')]?.[1].endsWith('h')?'. Needed a hint':''}`));b.setAttribute('aria-label',`Try ${NAME(x.s)}, ayah ${x.a}`);li.append(s,b);return li}));
   if(l.length<miss.length){const li=el('li'), b=btn(`Show all ${miss.length}`,()=>{allMiss=true;drawSpots()},'plain');b.style.cssText='width:100%;background:none;margin-top:10px';li.append(b);$('smiss').append(li)}
 }
 function drawNext(){ // what to do next in Fill the Page, at the top of its own screen
@@ -941,7 +945,7 @@ async function run(round){
   for(const p of need)jobs.push(face('p'+p,`fonts/${p}.woff2`),DATA[p]?Promise.resolve():fetch(`pages/${p}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{DATA[p]=d;return Promise.all((d.also||[]).map(f=>face('p'+f,`fonts/${f}.woff2`)))}));
   try{
     await Promise.all(jobs.map(x=>x.then(()=>{$('pbar').style.width=++n/jobs.length*100+'%'})));
-    st=round; shown=hint=bare1=late=-1; step=0; if(st.game)ptab=st.kind; else ptab='fill'; prepare();
+    st=round; shown=hint=bare1=carry=late=-1; step=0; if(st.game)ptab=st.kind; else ptab='fill'; prepare();
     await new Promise(r=>setTimeout(r,Math.max(0,900-(Date.now()-t0))));
     if(screen!=='prep')return;
     show('quiz'); go('quiz');
