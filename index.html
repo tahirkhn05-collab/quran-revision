@@ -227,7 +227,7 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
 #phint{flex:none;padding:0 12px;border:1.5px solid #ffffff4d;border-radius:22px;font-weight:700;font-size:16px;min-height:44px}
 .place .sheet i:nth-child(3){animation:drop 3.6s infinite;background:var(--acc)}@keyframes drop{0%,12%{transform:translateY(26px) rotate(-7deg);opacity:0}22%{opacity:1}48%,88%{transform:none;opacity:1}100%{transform:none;opacity:0}}
 @media(max-height:500px) and (min-width:560px) and (max-width:999px){#app.placing{max-width:none;padding-right:316px}#app.placing #card{left:auto;right:8px;width:300px;top:8px;bottom:auto;transform:none}}
-#gline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}#gline .hint{margin:0 0 0 2px;text-wrap:balance}#gline #gchange{flex:none;margin:0;min-width:44px}#gfrom .plain{width:100%;margin-top:10px}#grest{min-height:60px;margin-top:4px;font-size:17px;border:0}
+#gline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}#gline .hint{margin:0 0 0 2px;text-wrap:balance}#gline #gchange{flex:none;margin:0;min-width:44px}#gfrom .plain{width:100%;margin-top:10px}#grest small{display:block;font-size:14px;font-weight:400;color:var(--soft)}#grest.off #grestl{color:var(--soft)}#grest.off .switch{opacity:.4;cursor:default}#grest{min-height:60px;margin-top:4px;font-size:17px;border:0}
 #newgame{margin-top:26px}#newgame h3{margin-bottom:2px}#newgame .pnote{margin:0}
 /* setting a game up */
 #game .seg{background:var(--track);margin:0}#game .seg button{min-height:48px;line-height:1.15}#game .seg [aria-pressed=true]{background:var(--pri);color:var(--prion)}#game .scroll h3{margin:20px 0 8px}#game select{margin-top:10px}#game .pair{display:flex;gap:12px}#game .pair label{flex:1;font-weight:700;margin-top:10px}#game .pair label select{margin-top:4px}
@@ -319,7 +319,7 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
       <div id="gnext"><h3 id="q5">Carry on where you stopped</h3><ul class="weak" id="also" aria-labelledby="q5"></ul></div>
       <div id="gknow"><h3 id="q4"></h3><div class="seg" id="gkhow" role="group" aria-labelledby="q4"></div><div class="pair" id="gkspan"></div><p class="hint" id="gtell">Every game will remember this and only test you on what you know.</p></div>
       <div id="gpart"><h3 id="q2">Which part would you like to recap?</h3><div class="seg" id="ghow" role="group" aria-labelledby="q2"></div><div class="pair" id="gspan"></div><button type="button" id="gmore">I know more or less of this</button></div>
-      <h3 id="q3">How do you want to answer?</h3><div class="seg" id="gways" role="group" aria-labelledby="q3"></div><p class="hint" id="gwayt"></p><div class="set1" id="grest"><span id="grestl">Show the rest of the page</span><button type="button" class="switch" id="grestb" role="switch" aria-labelledby="grestl"></button></div>
+      <h3 id="q3">How do you want to answer?</h3><div class="seg" id="gways" role="group" aria-labelledby="q3"></div><p class="hint" id="gwayt"></p><div class="set1" id="grest"><div><span id="grestl">Show the rest of the page</span><small id="grestn">Pick 3 or Half to use this</small></div><button type="button" class="switch" id="grestb" role="switch" aria-labelledby="grestl" aria-describedby="grestn"></button></div>
       <div class="set2"><label id="gcount">How many?</label><label id="gtime">Timer</label></div>
     </div>
     <footer><p id="gnote" aria-live="polite"></p><button type="button" class="go" id="ggo"></button></footer>
@@ -745,7 +745,7 @@ addEventListener('popstate',()=>{ if(climbing){clearTimeout(climbing);climbing=0
 function draw(){ letGo(); $('app').classList.toggle('placing',st.kind==='place'); if(busy){clearTimeout(timer);busy=false} if(st.game)return drawGame(); const c=st.q[st.at]||st.q.at(-1); turnTo(st.at<st.q.length&&c[1]===0?c[0]-1:c[0]); drawPage(); drawCard(); fit(); }
 
 /* Choices kept on this device: how many questions, seconds for each one (0: no timer), sound, and a name */
-const CH='hifz-game', TIMES=[3,5,7,10,15,20,30,60], COUNTS=[5,10,15,20,30,50], set=(x=>({count:{turn:10,spot:10,place:0,...x?.count},time:{fill:0,turn:0,spot:0,place:0,...x?.time},where:{fill:{m:'any'},turn:{m:'any'},spot:{m:'any'},place:{m:'any'},...x?.where}}))(read(CH));
+const CH='hifz-game', TIMES=[3,5,7,10,15,20,30,60], COUNTS=[5,10,15,20,30,50], set=(x=>({count:{turn:10,spot:10,place:3,...x?.count},time:{fill:0,turn:0,spot:0,place:0,...x?.time},where:{fill:{m:'any'},turn:{m:'any'},spot:{m:'any'},place:{m:'any'},...x?.where}}))(read(CH));
 set.rest=read(CH)?.rest===true; // Page Puzzle: the part of the page that is not asked for shows
 const drop=(opts,v,fn,name)=>{const s=el('select');for(const [k,l] of opts){const o=el('option','',l);o.value=k;s.append(o)}s.value=v;s.onchange=()=>fn(+s.value);if(name)s.setAttribute('aria-label',name);return s};
 const timeDrop=(g,name)=>drop([[0,'No timer'],...TIMES.map(n=>[n,n+' seconds'])],set.time[g],v=>{set.time[g]=v;write(CH,set)},name);
@@ -1030,13 +1030,13 @@ function drawSetup(){
       else for(const [u,as] of P.G){const o=el('optgroup');o.label=(many?NAME(PG[u].s)+', page ':'Page ')+PG[u].p;for(const n of as)o.append(Object.assign(el('option','',(many?NAME(PG[u].s)+' ':'Ayah ')+n),{value:PG[u].s+':'+n}));s.append(o)}
       s.value=x[key]; s.onchange=()=>{x[key]=x.how==='p'?+s.value:s.value;if(P.L.indexOf(x.t)<P.L.indexOf(x.f))x[key==='f'?'t':'f']=x[key];redo()}; a.append(s); return a};
     $(span).replaceChildren(...x.how==='all'?[]:[sel('From','f'),sel('To','t')]); };
-  $('q4').textContent=`How much of ${puz&&w.m!=='any'?w.m==='j'?`Juz' ${w.k}`:NAME(w.k):'it'} do you know?`; $('grest').hidden=!puz||!set.count.place; $('gfrom').hidden=w.m!=='any'; if(w.m==='any')drawFrom();
+  $('q4').textContent=`How much of ${puz&&w.m!=='any'?w.m==='j'?`Juz' ${w.k}`:NAME(w.k):'it'} do you know?`; $('grest').hidden=!puz; $('gfrom').hidden=w.m!=='any'; if(w.m==='any')drawFrom();
   if(sc.know){ part('gkhow','gkspan',w.know,sc.know,'All of it'); $('gtell').hidden=!sc.know.part; }
   if(w.m!=='any'){ part('ghow','gspan',w,sc.recap,'All'); const g=w.m==='s'?w.k:'j'+w.k; $('gmore').hidden=puz||!!sc.know||!GROUP[g]; $('gmore').onclick=()=>{cur=g;after='game';show('mine')}; }
   $('q2').textContent=puz?'Which pages?':'Which part would you like to recap?';
   if(puz){ // how much of the page to take out
     $('gpart').hidden=w.m==='any'||!!sc.know||unitsOf([...sc.ids]).length<2;
-    $('q3').textContent='How many pieces?'; seg3('gways',[[3,'3'],[-1,'Half'],[0,'Whole page']],set.count.place,k=>{set.count.place=k}); $('grestb').setAttribute('aria-checked',set.rest); $('grestb').onclick=()=>{set.rest=!set.rest;redo()}; $('gwayt').textContent=set.count.place?`Put ${set.count.place===3?'3 pieces':'half the page'} back${set.rest?'. The rest is there to help.':' on a blank page.'}`:'Fill the whole page. Only the ayah markers are there.';
+    $('q3').textContent='How many pieces?'; seg3('gways',[[3,'3'],[-1,'Half'],[0,'Whole page']],set.count.place,k=>{set.count.place=k}); const part3=!!set.count.place; $('grest').classList.toggle('off',!part3); $('grestn').hidden=part3; $('grestb').disabled=!part3; $('grestb').setAttribute('aria-checked',part3&&set.rest); $('grestb').onclick=()=>{set.rest=!set.rest;redo()}; $('gwayt').textContent=set.count.place?`Put ${set.count.place===3?'3 pieces':'half the page'} back${set.rest?'. The rest is there to help.':' on a blank page.'}`:'Fill the whole page. Only the ayah markers are there.';
     const n=puzzlesIn(sc).length; $('gcount').hidden=true; $('gtime').replaceChildren('Timer for each piece',timeDrop('place')); $('gnote').textContent=n>1?"You'll get one page at a time.":''; $('ggo').disabled=!n; $('ggo').textContent=n?G.go:'Choose a bit more'; return; }
   $('q3').textContent='How do you want to answer?';
   // how to answer: Fill the Page can hold the options back until the reader has recited
