@@ -208,7 +208,7 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
 #week{display:grid;grid-template-columns:repeat(7,1fr);height:104px}#week button{display:grid;grid-template-rows:1fr auto;justify-items:center;padding:0;min-height:0;border-radius:12px;color:var(--soft);font-size:14px}#week .col{height:100%;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid var(--line)}#week i{width:24px;border-radius:6px 6px 0 0;background:var(--acc);opacity:.5;transition:height .5s cubic-bezier(.2,.8,.2,1)}#week span{padding:5px 0 3px}#week [aria-pressed=true]{color:var(--ink);font-weight:800}#week [aria-pressed=true] i{opacity:1}@media(hover:hover){#week button:hover i{opacity:.8}#week [aria-pressed=true]:hover i{opacity:1}}
 #ptabs{background:var(--track);margin:0 0 14px}#ptabs button{min-height:48px;font-size:15px;line-height:1.15;padding:0 4px}#ptabs [aria-pressed=true]{background:var(--pri);color:var(--prion)}
 #progress h4{font-size:17px;font-weight:800;margin:20px 0 6px}
-#tlist details{border-bottom:1px solid var(--line)}#tlist summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:6px 10px;align-items:center;padding:14px 0;min-height:64px;cursor:pointer;font-size:20px;font-weight:700}#tlist summary::-webkit-details-marker{display:none}#tlist summary svg{width:14px;fill:var(--soft);transition:transform .2s}#tlist [open]>summary svg{transform:rotate(90deg)}#tlist summary .strip{margin:0;gap:2px}
+#progress .jl details{border-bottom:1px solid var(--line)}#progress .jl summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:6px 10px;align-items:center;padding:14px 0;min-height:64px;cursor:pointer;font-size:20px;font-weight:700}#progress .jl summary::-webkit-details-marker{display:none}#progress .jl summary svg{width:14px;fill:var(--soft);transition:transform .2s}#progress .jl [open]>summary svg{transform:rotate(90deg)}#progress .jl summary .strip{margin:0;gap:2px}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;padding:2px 0 16px}.links button{font-size:14px;font-weight:700;border:2px solid var(--line);padding:0 2px;font-variant-numeric:tabular-nums}.links .solid{background:var(--goodbg);border-color:var(--good)}.links .shaky{background:var(--warmbg);border:2px dashed var(--warm)}
 #progress .big{width:100%;min-height:54px;background:var(--pri);color:var(--prion);font-weight:800;margin:0 0 12px;border-radius:16px}
 #scores{display:flex;gap:6px;height:150px;margin:0 0 8px;padding:0;list-style:none}#scores li{flex:1;max-width:56px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}#scores i{width:24px;border-radius:6px 6px 0 0;background:var(--acc)}#scores div{height:112px;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid var(--line)}#scores small{font-size:14px;font-weight:700;padding-top:5px}
@@ -218,9 +218,19 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
 /* the timer */
 #clock{position:relative;width:38px;height:38px;flex:none;display:grid;place-items:center;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}#clock{transition:opacity .25s}#clock.wait{opacity:.5}#clock svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke-width:3}#clock circle:first-child{stroke:#ffffff2b}#clock circle+circle{stroke:var(--metal);stroke-linecap:round}
 #card .set2{margin:0;gap:8px}#card .set2 select,#card .set2 button{flex:1;margin:0;border:0;min-height:52px;font-size:17px;font-weight:700;border-radius:14px;background-color:var(--opt);color:var(--ink);padding:0 28px;text-align:center;text-align-last:center}#card select:focus-visible{outline-color:var(--on)}#card .next{width:100%;margin-top:8px;font-weight:700}
+/* Page Puzzle: a piece waits on the card and is dragged to its place on the page */
+#app.placing #mushaf{touch-action:none}.aim,.maybe,.goes,.oops,.close{position:relative}.aim::before,.maybe::before,.goes::before,.oops::before,.close::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--slot);box-shadow:0 0 0 .6px var(--slot)}.maybe::before{opacity:.62}.maybe.aim::before{opacity:1}
+.oops::before{background:color-mix(in srgb,var(--bad) 32%,transparent);box-shadow:none}.close::before{background:color-mix(in srgb,var(--warm) 38%,transparent);box-shadow:none}.goes::before,.goes.aim::before{background:var(--goodbg);box-shadow:0 0 0 .6px var(--goodbg);animation:goes 1.3s infinite}@keyframes goes{50%{opacity:.45}}
+#piece,#hold{direction:rtl;font-family:hafs;line-height:1.6;text-align:center;text-wrap:balance;color:var(--ink);background:var(--opt)}
+#piece{display:grid;place-items:center;width:100%;height:clamp(80px,14vh,104px);min-height:0;padding:0 10px 4px;border-radius:18px;box-shadow:0 3px 0 #0002;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#piece.held{background:none;color:transparent;box-shadow:none;outline:2px dashed #ffffff4d;outline-offset:-2px}#piece.held i{visibility:hidden}#piece.nope{animation:shake .35s}
+#piece i,#hold i{font-style:normal;color:var(--acc)}#hold{position:absolute;z-index:4;left:0;top:0;width:max-content;max-width:min(320px,86%);padding:0 14px 4px;border-radius:16px;border:2px solid var(--acc);box-shadow:0 14px 34px #0005;pointer-events:none;font-size:22px}
+#phint{flex:none;padding:0 12px;border:1.5px solid #ffffff4d;border-radius:22px;font-weight:700;font-size:16px;min-height:44px}
+.place .sheet i:nth-child(3){animation:drop 3.6s infinite;background:var(--acc)}@keyframes drop{0%,12%{transform:translateY(26px) rotate(-7deg);opacity:0}22%{opacity:1}48%,88%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@media(max-height:500px) and (min-width:560px) and (max-width:999px){#app.placing{max-width:none;padding-right:316px}#app.placing #card{left:auto;right:8px;width:300px;top:8px;bottom:auto;transform:none}}
+#gline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}#gline .hint{margin:0 0 0 2px;text-wrap:balance}#gline #gchange{flex:none;margin:0;min-width:44px}#gfrom .plain{width:100%;margin-top:10px}#grest{min-height:60px;margin-top:4px;font-size:17px;border:0}
 /* setting a game up */
 #game .seg{background:var(--track);margin:0}#game .seg button{min-height:48px;line-height:1.15}#game .seg [aria-pressed=true]{background:var(--pri);color:var(--prion)}#game .scroll h3{margin:20px 0 8px}#game select{margin-top:10px}#game .pair{display:flex;gap:12px}#game .pair label{flex:1;font-weight:700;margin-top:10px}#game .pair label select{margin-top:4px}
-#game .hint{margin:8px 2px 0;font-size:15px;line-height:1.35;color:var(--soft)}#gmore{margin-top:4px;padding:0 2px;font-weight:700;font-size:15px;color:var(--deep);text-decoration:underline;text-underline-offset:3px}#gnote{margin:0 0 8px;font-size:15px;color:var(--soft)}#gnote:empty{display:none}
+#game .hint{margin:8px 2px 0;font-size:15px;line-height:1.35;color:var(--soft)}#gmore,#gchange{margin-top:4px;padding:0 2px;font-weight:700;font-size:15px;color:var(--deep);text-decoration:underline;text-underline-offset:3px}#gnote{margin:0 0 8px;font-size:15px;color:var(--soft)}#gnote:empty{display:none}
 #game footer{padding:12px 16px 16px;border-top:1px solid var(--line)}#game footer .go{width:100%;background:var(--pri);color:var(--prion);font-size:18px}#game header p{line-height:1.35;margin:0}
 .say{display:flex;gap:8px}.say button{flex:1;font-weight:700;min-height:58px;border-radius:18px;background:var(--opt);color:var(--ink)}.say .go{background:var(--metal);color:var(--metalon)}.say .yes{background:var(--good);color:var(--opt)}
 /* the name: on the welcome, over the home greeting, and its own page */
@@ -304,11 +314,11 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
   <section class="screen" id="game" aria-label="Set up a game" hidden>
     <header><button type="button" class="back" id="gback">Back</button><h2 id="gname"></h2><p id="gtext"></p></header>
     <div class="scroll">
-      <h3 id="q1">Where from?</h3><div class="seg" id="gwhere" role="group" aria-labelledby="q1"></div><div id="gwhich"></div>
+      <h3 id="q1">Where from?</h3><div class="seg" id="gwhere" role="group" aria-labelledby="q1"></div><div id="gwhich"></div><div id="gfrom" hidden><div id="gline"><p class="hint" id="gjuz"></p><button type="button" id="gchange" aria-controls="gmine" aria-describedby="gjuz"></button></div><div id="gmine"><ul class="weak" id="gparts" aria-label="What you know"></ul><button type="button" class="plain" id="gadd">Add or remove surahs</button></div></div>
       <div id="gnext"><h3 id="q5">Carry on where you stopped</h3><ul class="weak" id="also" aria-labelledby="q5"></ul></div>
-      <div id="gknow"><h3 id="q4">How much of it do you know?</h3><div class="seg" id="gkhow" role="group" aria-labelledby="q4"></div><div class="pair" id="gkspan"></div><p class="hint" id="gtell">Every game will remember this and only test you on what you know.</p></div>
+      <div id="gknow"><h3 id="q4"></h3><div class="seg" id="gkhow" role="group" aria-labelledby="q4"></div><div class="pair" id="gkspan"></div><p class="hint" id="gtell">Every game will remember this and only test you on what you know.</p></div>
       <div id="gpart"><h3 id="q2">Which part would you like to recap?</h3><div class="seg" id="ghow" role="group" aria-labelledby="q2"></div><div class="pair" id="gspan"></div><button type="button" id="gmore">I know more or less of this</button></div>
-      <h3 id="q3">How do you want to answer?</h3><div class="seg" id="gways" role="group" aria-labelledby="q3"></div><p class="hint" id="gwayt"></p>
+      <h3 id="q3">How do you want to answer?</h3><div class="seg" id="gways" role="group" aria-labelledby="q3"></div><p class="hint" id="gwayt"></p><div class="set1" id="grest"><span id="grestl">Show the rest of the page</span><button type="button" class="switch" id="grestb" role="switch" aria-labelledby="grestl"></button></div>
       <div class="set2"><label id="gcount">How many?</label><label id="gtime">Timer</label></div>
     </div>
     <footer><p id="gnote" aria-live="polite"></p><button type="button" class="go" id="ggo"></button></footer>
@@ -323,6 +333,7 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
         <div class="game1"><button type="button" class="gamebtn" id="choose"><span class="mini fill" aria-hidden="true"><span class="sheet"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i></span></span><span><b>Fill the Page</b><small id="last-fill"></small></span></button><button type="button" class="play" data-g="fill">Play</button></div>
         <div class="game1"><button type="button" class="gamebtn" id="gturn"><span class="mini turn" aria-hidden="true"><span class="sheet"><i class="g"></i><i></i><i></i><i></i><i></i></span><span class="sheet flip"><i></i><i></i><i></i><i></i><i class="o"></i></span></span><span><b>Turn the Page</b><small id="last-turn"></small></span></button><button type="button" class="play" data-g="turn">Play</button></div>
         <div class="game1"><button type="button" class="gamebtn" id="gspot"><span class="mini spot" aria-hidden="true"><span class="sheet"><i style="--n:2"></i><i style="--n:0"></i><i style="--n:4"></i><i style="--n:1"></i><i style="--n:3"></i></span></span><span><b>Spot Test</b><small id="last-spot"></small></span></button><button type="button" class="play" data-g="spot">Play</button></div>
+        <div class="game1"><button type="button" class="gamebtn" id="gplace"><span class="mini place" aria-hidden="true"><span class="sheet"><i></i><i></i><i></i><i></i><i></i></span></span><span><b>Page Puzzle</b><small id="last-place"></small></span></button><button type="button" class="play" data-g="place">Play</button></div>
       </div>
       <div id="addapp" hidden><div class="addtop"><button type="button" id="addgo" aria-expanded="false" aria-controls="addhow"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM12 8v6M9 11h6"/></svg></span><span><b>Add to your phone</b><small>Opens like an app</small></span><i class="go1"></i></button><button type="button" id="addx" aria-label="Hide this"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="addhow" hidden></div></div>
       <button type="button" class="pllink" id="plmore" hidden>Make a revision plan</button>
@@ -343,8 +354,11 @@ select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;color:var(-
         <div id="list"></div><div id="weakbox"><h4>Phrases that need work</h4><ul class="weak" id="weak"></ul></div></div>
       <div id="pturn"><p class="pnote">Where your flow carries on, and where it breaks. Tap a page turn to practise it.</p>
         <div class="legend"><span><i class="solid"></i>Carried on</span><span><i class="shaky"></i>Got stuck</span><span><i></i>Not tried yet</span></div>
-        <button type="button" class="big" id="tstuck"></button><div id="tlist"></div></div>
+        <button type="button" class="big" id="tstuck"></button><div id="tlist" class="jl"></div></div>
       <div id="pspot"><p class="pnote" id="snote"></p><ul id="scores" aria-label="Latest Spot Tests"></ul><div id="sbox"><h4>Ayahs to try again</h4><button type="button" class="big" id="sagain"></button><ul class="weak" id="smiss"></ul></div></div>
+      <div id="pplace"><p class="pnote">Whether you know where each piece of a page sits. Tap a page to do its puzzle.</p>
+        <div class="legend sq"><span><i class="strong"></i>All in place</span><span><i class="work"></i>Some missed</span><span><i class="begun"></i>Getting there</span><span><i></i>Not tried</span></div>
+        <button type="button" class="big" id="zmiss"></button><div id="zlist" class="jl"></div></div>
       <button type="button" class="pllink" id="pshow" aria-expanded="false" aria-controls="pwhich">Choose what shows here</button>
       <div id="pwhich" hidden><p class="pnote">Untick a game to leave it out of Progress. It stays on Home, and its scores are kept.</p><div class="plist" id="pgames"></div></div>
     </div>
@@ -479,8 +493,9 @@ const LOG='hifz-log', DAY=864e5, dayKey=(t=Date.now())=>{const d=new Date(t);ret
 const dayNo=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)};
 let log=read(LOG); if(!log||!log.pages||!log.days)log={days:{},pages:{}};
 /* The other games keep their own scores: turn {page: [time, last five results]} for the turn into that page, spot the same for
-   each place asked, as "page_phrase_start|end", and tests {time: [right, asked]}. Days are [asked, right, of them turn, of them spot]. */
-const whole1=l=>{l.turn??={};l.spot??={};l.tests??={};return l}; whole1(log);
+   each place asked, as "page_phrase_start|end", and tests {time: [right, asked]}. place is the same for each phrase, as "page_phrase":
+   the phrases of one piece are written together, with one time. Days are [asked, right, of them turn, of them spot, of them place]. */
+const whole1=l=>{l.turn??={};l.spot??={};l.tests??={};l.place??={};return l}; whole1(log);
 const rec=p=>log.pages[p]??={segs:{},rounds:[],best:0};
 // an ayah whose cuts were changed gets new names, so scores for its old phrases are not mistaken for new ones
 const names=p=>SHAPE[p].flatMap(([a,n,r])=>[...Array(n)].map((_,j)=>a+'.'+j+(r?'abcdefgh'[r]:''))), who=([p,i])=>AT[p][i]; // in page order; the first is given
@@ -509,11 +524,11 @@ const PL='hifz-plan', goodPlan=x=>x&&typeof x.t==='number'&&(x.off||Array.isArra
 const canon=v=>Array.isArray(v)?'['+v.map(canon)+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>k+':'+canon(v[k]))+'}':JSON.stringify(v);
 const RESET='hifz-reset'; let epoch=read(RESET)||0;
 function wipe(e){ try{Object.keys(localStorage).filter(k=>k.startsWith('hifz-')).forEach(k=>localStorage.removeItem(k))}catch{} epoch=e; write(RESET,e); log=whole1({days:{},pages:{}}); known=new Set(); pages=new Set(); some=new Map(); asked=new Set(); told=new Set(); recite=false; pl=td=null; }
-const mine=()=>({known:{list:enc(),pages:[...pages].sort((a,b)=>a-b),ayahs:packSome(),asked:[...asked].map(String).sort().map(g=>+g||g),t:read(KT)||0},days:{days:log.days},games:{turn:log.turn,spot:log.spot,tests:log.tests},...pl?{revise:{t:pl.t,j:JSON.stringify(pl)}}:{},...Object.fromEntries(Object.entries(log.pages).map(([p,r])=>['p'+p,r]))});
+const mine=()=>({known:{list:enc(),pages:[...pages].sort((a,b)=>a-b),ayahs:packSome(),asked:[...asked].map(String).sort().map(g=>+g||g),t:read(KT)||0},days:{days:log.days},games:{turn:log.turn,spot:log.spot,place:log.place,tests:log.tests},...pl?{revise:{t:pl.t,j:JSON.stringify(pl)}}:{},...Object.fromEntries(Object.entries(log.pages).map(([p,r])=>['p'+p,r]))});
 function merge(id,d){
   if(id==='known'){ if(Array.isArray(d.list)&&(d.t>(read(KT)||0))){known=dec(d.list);pages=readPages(d.pages);some=readSome(d.ayahs);asked=readAsked(d.asked,d.pages);settle();jot();write(KT,d.t)} }
   else if(id==='days'){ for(const [k,v] of Object.entries(d.days||{})){const m=log.days[k];log.days[k]=m?Array.from({length:Math.max(m.length,v.length)},(_,i)=>Math.max(m[i]||0,v[i]||0)):[...v]} }
-  else if(id==='games'){ for(const g of ['turn','spot'])for(const [k,v] of Object.entries(d[g]||{})){const m=log[g][k];if(!m||v[0]>m[0]||v[0]===m[0]&&v[1]>m[1])log[g][k]=[...v]} for(const [t,v] of Object.entries(d.tests||{}))log.tests[t]??=[...v]; }
+  else if(id==='games'){ for(const g of ['turn','spot','place'])for(const [k,v] of Object.entries(d[g]||{})){const m=log[g][k];if(!m||v[0]>m[0]||v[0]===m[0]&&v[1]>m[1])log[g][k]=[...v]} for(const [t,v] of Object.entries(d.tests||{}))log.tests[t]??=[...v]; }
   else if(id==='revise'){ if(d.t>(pl?.t||0)){let x;try{x=goodPlan(JSON.parse(d.j))}catch{} if(x){pl=x;write(PL,pl)}} }
   else if(SHAPE[id.slice(1)]){ const r=rec(id.slice(1));
     for(const [k,v] of Object.entries(d.segs||{}))if(!r.segs[k]||v[0]>r.segs[k][0]||v[0]===r.segs[k][0]&&v[1]>r.segs[k][1])r.segs[k]=[...v];
@@ -558,7 +573,7 @@ function plan(k,c=st.q[k]){
   const traps=[]; for(const x of [...line,...near,...rest])if(x&&traps.length<2&&![s,...traps].some(t=>bare(t.t)===bare(x.t)))traps.push(x);
   return {order:shuffle([s,...traps]),out:new Set()};
 }
-const prepare=()=>{plans=st.q.map((_,k)=>plan(k))};
+const prepare=()=>{plans=st.kind==='place'?[]:st.q.map((_,k)=>plan(k))};
 
 function turnTo(p){ page=p; LINES=DATA[p].lines; SEGS=DATA[p].segs; const c=st.q[st.at]||(new Set(st.q.map(x=>who(x).s)).size===1?st.q.at(-1):null), s=c&&c[0]===p?who(c).s:lead(p).s, g=PG[UN[p][0]]; $('hizb').textContent=`Juz' ${g.j}, ${g.h}`; $('sname').textContent=NAME(s); $('num').textContent=p; $('mushaf').style.setProperty('--pf','p'+p); $('mushaf').style.setProperty('--w',(DATA[p].wide||14.5)+'em'); }
 const left=()=>new Set(st.q.slice(st.at).filter(x=>x[0]===page).map(x=>x[1]));
@@ -590,6 +605,7 @@ function medal(e,a,s,hidden){
 }
 function fit(){
   const m=$('mushaf'), quiz=view==='menu'||view==='mix'||view==='quiz'&&st.at<st.q.length, wide=innerWidth>=1000;
+  if(st.kind==='place')return fitPlace();
   m.style.paddingBottom=quiz||wide?'':$('card').offsetHeight+16+'px'; // nothing being asked: keep the whole page clear of the card
   const b=$('lines'); b.style.fontSize=Math.min((m.clientWidth-28)/((DATA[page].wide||14.5)+.02),b.clientHeight/15/1.45)+'px';
   place();
@@ -616,7 +632,7 @@ function tallAyah(c,b){
   from=Math.max(from,a-Math.max(0,room-lh)); const y=top0-from; pan={start:y,min:Math.min(y,top0+room-z)}; slide(y); $('mushaf').classList.add('slide'); return true;
 }
 function placeCard(){
-  const c=$('card'), b=$('lines'), t=[...document.querySelectorAll('.now,.new,.look')];
+  const c=$('card'), b=$('lines'), t=st.kind==='place'?[]:[...document.querySelectorAll('.now,.new,.look')];
   pan=null; b.style.transition=''; $('mushaf').classList.remove('slide'); c.querySelector('.pmore')?.remove();
   if(!t.length||innerWidth>=1000){c.classList.remove('top');b.style.transform='';return}
   const ls=[...new Set(t.map(e=>e.parentNode))], lh=ls[0].offsetHeight, top0=b.offsetTop;
@@ -723,10 +739,11 @@ function up(){
   ({plan:planBack,range:()=>show('what'),why:()=>show('settings'),looks:()=>show('settings'),fb:()=>show('settings')}[screen]||(()=>show('pages')))();
 }
 addEventListener('popstate',()=>{ if(climbing){clearTimeout(climbing);climbing=0} else if(level()<deep())up(); trail(); });
-function draw(){ if(busy){clearTimeout(timer);busy=false} if(st.game)return drawGame(); const c=st.q[st.at]||st.q.at(-1); turnTo(st.at<st.q.length&&c[1]===0?c[0]-1:c[0]); drawPage(); drawCard(); fit(); }
+function draw(){ letGo(); $('app').classList.toggle('placing',st.kind==='place'); if(busy){clearTimeout(timer);busy=false} if(st.game)return drawGame(); const c=st.q[st.at]||st.q.at(-1); turnTo(st.at<st.q.length&&c[1]===0?c[0]-1:c[0]); drawPage(); drawCard(); fit(); }
 
 /* Choices kept on this device: how many questions, seconds for each one (0: no timer), sound, and a name */
-const CH='hifz-game', TIMES=[3,5,7,10,15,20,30,60], COUNTS=[5,10,15,20,30,50], set=(x=>({count:{turn:10,spot:10,...x?.count},time:{fill:0,turn:0,spot:0,...x?.time},where:{fill:{m:'any'},turn:{m:'any'},spot:{m:'any'},...x?.where}}))(read(CH));
+const CH='hifz-game', TIMES=[3,5,7,10,15,20,30,60], COUNTS=[5,10,15,20,30,50], set=(x=>({count:{turn:10,spot:10,place:0,...x?.count},time:{fill:0,turn:0,spot:0,place:0,...x?.time},where:{fill:{m:'any'},turn:{m:'any'},spot:{m:'any'},place:{m:'any'},...x?.where}}))(read(CH));
+set.rest=read(CH)?.rest===true; // Page Puzzle: the part of the page that is not asked for shows
 const drop=(opts,v,fn,name)=>{const s=el('select');for(const [k,l] of opts){const o=el('option','',l);o.value=k;s.append(o)}s.value=v;s.onchange=()=>fn(+s.value);if(name)s.setAttribute('aria-label',name);return s};
 const timeDrop=(g,name)=>drop([[0,'No timer'],...TIMES.map(n=>[n,n+' seconds'])],set.time[g],v=>{set.time[g]=v;write(CH,set)},name);
 const SND='hifdh-sound'; let sound=read(SND)!==false, ac=null;
@@ -740,22 +757,22 @@ const extras=()=>{const d=el('div','set2'), b=btn(sound?'Sound: on':'Sound: off'
    When it runs out the answer is shown and nothing moves on until the reader taps, so walking away costs one question. */
 // Reading time. The clock waits while there is new text to read before answering: 1 to 3 seconds, longer for more words. Nothing new, no wait.
 const words=()=>document.querySelectorAll('#lines [data-s]:not(.hid)').length, readFor=(n,least)=>Math.max(least,Math.min(3000,1000+100*n));
-const toRead=()=>st.game&&!step&&hint!==st.at&&carry!==st.at&&words()?readFor(words(),1000):0;
+const toRead=()=>st.kind==='place'?1000:st.game&&!step&&hint!==st.at&&carry!==st.at&&words()?readFor(words(),1000):0;
 const limit=()=>st?set.time[st.game?st.kind:'fill']||0:0; let clk={}, late=-1; // late: the question that ran out of time
-const waiting=()=>screen==='quiz'&&view==='quiz'&&!busy&&!document.hidden&&st&&st.at<st.q.length&&late!==st.at&&(st.game?bare1!==st.at:!recite||shown===st.at||plans[st.at].out.size>0);
+const waiting=()=>!held&&!(st?.kind==='place'&&shown1())&&screen==='quiz'&&view==='quiz'&&!busy&&!document.hidden&&st&&st.at<st.q.length&&late!==st.at&&(st.game?bare1!==st.at:!recite||shown===st.at||plans[st.at].out.size>0);
 const RING=2*Math.PI*16;
 function clockFace(){ const c=$('clock'); if(!c)return; const n=limit(); c.lastChild.textContent=Math.max(0,Math.ceil(clk.left/1000)); c.querySelector('circle+circle').style.strokeDashoffset=RING*(1-Math.max(0,clk.left/(n*1000))); }
 function clock(){ const n=limit(), d=el('div'); d.id='clock'; d.setAttribute('role','timer'); d.innerHTML=`<svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="16"/><circle cx="19" cy="19" r="16" stroke-dasharray="${RING}"/></svg><span></span>`; d.lastChild.textContent=n; return d; }
 setInterval(()=>{ const n=limit(), now=performance.now(); if(!n||!waiting()){clk.last=now;return} const k=[st.at,step,hint===st.at,carry===st.at,n].join();
   if(clk.st!==st||clk.k!==k)clk={st,k,left:n*1000,last:now,wait:toRead()}; else{const d=Math.min(400,now-clk.last);clk.last=now;if(clk.wait>0)clk.wait-=d;else clk.left-=d} $('clock')?.classList.toggle('wait',clk.wait>0); clockFace(); if(clk.left<=0)timeUp(); },100);
-function timeUp(){ late=st.at; if(st.game&&!cardsNow())return reveal(); const me=id(st.q[st.at]); if(!st.missed.includes(me))st.missed.push(me); st.streak=0; save(); draw(); }
+function timeUp(){ late=st.at; if(st.kind==='place')return placeLate(); if(st.game&&!cardsNow())return reveal(); const me=id(st.q[st.at]); if(!st.missed.includes(me))st.missed.push(me); st.streak=0; save(); draw(); }
 function lateCard(c,s,next){ const o=el('div'), a=el('div','opt right'); o.id='opts'; a.lang='ar'; a.append(el('span','',s.t)); o.append(a); const p=el('p','',"Time's up. This was the answer."); p.setAttribute('role','status'); c.append(p,o,btn('Next',next,'go next')); }
 
 /* Two more games, played on the same page and card.
    'turn': the reader sees how a page starts and ends, and recalls how the next one begins. q holds [next page, 0].
    'spot': one place at random with the rest of the page blank. q holds [page, phrase, 'start' or 'end'] of an ayah.
    way: 'cards' picks from three options, 'voice' recites, looks, and marks themselves; a hint gives the next part as one card, and the rest is still recited. */
-const GAMES={fill:{name:'Fill the Page',text:'Bring back a blank page, phrase by phrase.',line:'Rebuild a blank page',go:'Start'},turn:{name:'Turn the Page',text:'You see how a page ends. Remember how the next page begins.',line:'Recall the next page',go:'Start'},spot:{name:'Spot Test',text:'You land somewhere on a blank page. Carry on from there to the end of the ayah.',line:'Get tested on any ayah',go:'Start'}};
+const GAMES={fill:{name:'Fill the Page',text:'Bring back a blank page, phrase by phrase.',line:'Rebuild a blank page',go:'Start'},turn:{name:'Turn the Page',text:'You see how a page ends. Remember how the next page begins.',line:'Recall the next page',go:'Start'},spot:{name:'Spot Test',text:'You land somewhere on a blank page. Carry on from there to the end of the ayah.',line:'Get tested on any ayah',go:'Start'},place:{name:'Page Puzzle',text:'Put each piece back in its place.',line:'Rebuild it from memory',go:'Start'}};
 const WAY='hifz-way', MET='hifdh-welcomed', calm=matchMedia('(prefers-reduced-motion:reduce)');
 const helped=()=>st.helped??=[]; // questions answered with a hint. They are not counted as right, and are kept to practise
 let carry=-1; // the question whose hint has been used, now being carried on from memory
@@ -768,13 +785,14 @@ const turnable=p=>!!AT[p-1]&&ended(p-1)&&sure(AT[p][0]), turnState=p=>{const h=l
 const TOLD='hifz-told', known1=()=>Object.keys(PG).map(Number).filter(u=>has(u)&&got(u).length).sort((a,b)=>PG[a].p-PG[b].p||PG[a].s-PG[b].s), choices=m=>[...new Set(known1().map(u=>m==='j'?juzOf(u):PG[u].s))].sort((a,b)=>a-b);
 let told=null; const isTold=ids=>{told??=new Set(read(TOLD)||[...asked].flatMap(g=>GROUP[g].ids));return ids.every(u=>told.has(u))}, inS=(sc,x)=>sc.ids.has(x.u)&&sc.ok(x.u,x.a);
 function scopeOf(g){
-  const w=set.where[g]; if(w.m!=='any'){const ks=choices(w.m);if(!ks.length)w.m='any';else if(!ks.includes(w.k)){w.k=ks[0];w.how='all';delete w.know}}
+  const w=set.where[g]; if(g==='place'&&w.how==='a'){w.how='all';delete w.f;delete w.t} // a puzzle is about whole pages
+  if(w.m!=='any'){const ks=choices(w.m);if(!ks.length)w.m='any';else if(!ks.includes(w.k)){w.k=ks[0];w.how='all';delete w.know}}
   const l=known1().filter(u=>w.m==='any'||(w.m==='j'?juzOf(u):PG[u].s)===w.k), sc={w,ids:new Set(l),ok:()=>true,part:false}; if(w.m==='any')return sc;
   const pick=(x,ok)=>{ // f to t of what ok lets through
     const G=l.map(u=>[u,got(u).filter(a=>ok(u,a))]).filter(y=>y[1].length); if(!['p','a'].includes(x.how)){x.how='all';return {G,ok,part:false}}
     const L=x.how==='p'?unitsOf(G.map(y=>y[0])):G.flatMap(([u,as])=>as.map(a=>PG[u].s+':'+a)); let f=L.indexOf(x.f), z=L.indexOf(x.t); if(f<0)f=0; if(z<0)z=L.length-1; if(z<f)z=f; x.f=L[f]; x.t=L[z];
     const s=new Set(L.slice(f,z+1)); return {G,L,part:f>0||z<L.length-1,ok:x.how==='p'?(u,a)=>s.has(PG[u].p)&&ok(u,a):(u,a)=>s.has(PG[u].s+':'+a)&&ok(u,a)}; };
-  if(!isTold(l))sc.know=pick(w.know??={how:'all'},()=>true); else delete w.know;
+  if(!isTold(l)){sc.know=pick(w.know??={how:'all'},()=>true);if(g==='place')w.how='all'} else delete w.know; // a puzzle asks how much is known the first time, and which pages after that
   sc.recap=pick(w,sc.know?sc.know.ok:()=>true); return Object.assign(sc,{ok:sc.recap.ok,part:sc.recap.part||!!sc.know?.part});
 }
 function tell({w,ids,know}){ const l=[...ids]; if(!know)return; if(know.part){const keepIt=new Map(l.map(u=>[u,new Set(got(u).filter(a=>know.ok(u,a)))]));mark(l,(u,a)=>keepIt.get(u).has(a));tally(true)} l.forEach(u=>told.add(u)); write(TOLD,[...told]); delete w.know; write(CH,set); }
@@ -814,6 +832,7 @@ function setPage(pg,vis,{now=[],lit=[],look=[],rest=[]}={}){
 }
 const cardsNow=()=>st.way==='cards'||hint===st.at;
 function drawGame(){
+  if(st.kind==='place')return drawPlace();
   const c=st.q[st.at]; if(!c||view==='menu'&&st.at>=st.q.length){const p=st.q.at(-1)[0];setPage(p,AT[p].map((_,m)=>m))}
   else if(bare1===st.at){const s=scene(c,cardsNow());setPage(s.on,s.vis&&s.pg===s.on?[...s.vis,...s.ans]:s.ans,{lit:s.pg===s.on?s.now:s.ans})}
   else{const s=scene(c,cardsNow());setPage(s.pg,s.vis,s)}
@@ -822,6 +841,7 @@ function drawGame(){
 function gameCard(){
   const c=$('card'), cur=st.q[st.at], head=el('div','head'), list=el('div','list'); c.textContent='';
   if(view==='menu'){ head.append(el('strong','',GAMES[st.kind].name)); c.append(head,list); const other=st.way==='cards'?'voice':'cards';
+    if(st.kind==='place'){list.append(btn('Home',()=>show('pages')),extras(),btn("I don't know this page",()=>notMine(cur[0])),btn('Back to the game',()=>go('quiz'),'go'));return}
     list.append(btn('Home',()=>show('pages')),extras(),btn(other==='cards'?'Switch to flashcards':'Switch to reciting from memory',()=>{st.way=way=other;write(WAY,way);hint=bare1=carry=-1;step=0;go('quiz')}),btn('Back to the game',()=>go('quiz'),'go')); return; }
   if(!cur){ const n=st.q.length, again=st.q.filter(x=>st.missed.includes(id(x))||helped().includes(id(x))), k=again.length, h=k-st.missed.length, r=(n-k)/n, stars=el('div','stars');
     [r>=.5,r>=.8,!k].forEach((on,i)=>{const x=svg(STAR,on?'on':'');x.style.animationDelay=i*.15+'s';stars.append(x)});
@@ -866,8 +886,132 @@ function uncover(then){
   busy=true; const y=b.style.transform||'none', out=b.animate([{transform:y,opacity:1},{transform:`${y==='none'?'':y} translateX(70%)`,opacity:0}],{duration:240,easing:'ease-in'});
   out.onfinish=()=>{ if(screen!=='quiz'||!st.game){busy=false;return} lay(); b.animate([{transform:'translateX(-70%)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'}); busy=false; then(); };
 }
+/* Page Puzzle. q holds [page, first phrase, last phrase] of each piece still to place, in a random order; the rest of the page shows.
+   A piece is about a line or two: a long ayah is cut where the app already splits it, and short ayahs that follow each other are kept together,
+   more of them on a crowded page. Hints are not held against the reader here: st.near is the piece whose one free go, for a place right beside the right one, is used.
+   st.gaps: places left open that are not asked for: all the others, or a few in a practice round when the reader wants to see the rest. st.tries: wrong places for the piece in hand, st.maybe: the places its hint lit. */
+const MARK=' \u06dd ', inPiece=([p,i,z],s)=>s>=i&&s<=z;
+function piecesOf(p,ok=()=>true){ // needs the page's text
+  let o; for(const most of [75,100,125,150])if((o=cutPage(p,ok,most)).length<=9)break; // the more crowded the page, the more ayahs go in a piece
+  return o.map(x=>[p,x.i,x.z]);
+}
+function cutPage(p,ok,most){
+  const S=DATA[p].segs, A=AT[p], o=[], len=i=>S[i].t.length, first=i=>!i||A[i-1].a!==A[i].a||A[i-1].s!==A[i].s, end=i=>i===A.length-1||first(i+1); let shut=true;
+  A.forEach((x,i)=>{ if(!sure(x)||!ok(x)){shut=true;return}
+    let l=o.at(-1); if(shut||l&&A[l.z].s!==x.s)l=null; shut=false;
+    if(l&&!first(i)&&l.n+len(i)<=(l.whole?1e3:150)){l.z=i;l.n+=len(i);return}
+    let n=len(i), z=i; while(!end(z))n+=len(++z); const whole=first(i)&&n<=most; // whole: complete short ayahs only
+    if(l&&l.whole&&whole&&l.all+n<=most){l.z=i;l.n+=len(i);l.all+=n} else o.push({i,z:i,n:len(i),whole,all:n}); });
+  // a scrap too short to picture, or words that are also part of another piece, go with the smaller of the pieces beside them
+  const say=x=>S.slice(x.i,x.z+1).map(y=>bare(y.t)).join(' '), stuck=new Set(); for(;;){
+    const T=o.map(say), k=o.findIndex((x,n)=>!stuck.has(x)&&(x.n<45||T.some((y,m)=>m!==n&&` ${y} `.includes(` ${T[n]} `)))); if(k<0)break;
+    const x=o[k], near=[o[k-1],o[k+1]].filter(y=>y&&(y.z+1===x.i||x.z+1===y.i)&&A[y.i].s===A[x.i].s&&y.n+x.n<=190).sort((a,b)=>a.n-b.n)[0]; if(!near){stuck.add(x);continue}
+    near.i=Math.min(near.i,x.i); near.z=Math.max(near.z,x.z); near.n+=x.n; o.splice(k,1); }
+  return o;
+}
+const pieceText=([p,i,z])=>{const b=[];for(let k=i;k<=z;k++){if(k>i)b.push(AT[p][k].a!==AT[p][k-1].a?el('i','',MARK):' ');b.push(DATA[p].segs[k].t)}return b}, plain=c=>bare(pieceText(c).map(x=>x.textContent??x).join(''));
+// which pages can be done, before their text has been fetched: two phrases or more to place
+const puzzlesIn=sc=>mineP().filter(p=>AT[p].filter(x=>sure(x)&&(!sc||inS(sc,x))).length>1);
+let lastPuz=0; const donePuz=p=>Math.max(0,...names(p).map(k=>log.place[p+'_'+k]?.[0]||0)); // when any of it was last placed
+function pickPuzzle(sc=scopeOf('place')){ // a page not done yet, or the one left longest
+  const l=puzzlesIn(sc), when=donePuz, o=l.length>1?l.filter(p=>p!==lastPuz):l; if(!o.length)return 0;
+  const least=Math.min(...o.map(when)), b=shuffle(o.filter(p=>when(p)===least)); return lastPuz=b[0]; }
+// a round is made once the page's text is here: want says how much of it to place
+const puzzle=(p,n=set.count.place,all=false)=>({...fresh('place',[[p,1]]),game:1,way:'cards',make:{p,n,all}}), retryPieces=l=>({...fresh('place',l),game:1,way:'cards',retry:1,make:{l}});
+function makePuzzle(r){
+  const m=r.make; if(!m)return r; delete r.make;
+  if(m.l){ // pieces to practise, page by page, with other places open on each so that every one is a real question
+    r.q=[]; r.gaps=[]; for(const p of new Set(m.l.map(c=>c[0]))){const all=piecesOf(p), mine=all.filter(c=>m.l.some(x=>x[0]===p&&inPiece(c,x[1]))); r.q.push(...shuffle(mine)); r.gaps.push(...shuffle(all.filter(c=>!mine.includes(c))).slice(0,set.rest?Math.max(2,6-mine.length):99))} return r; }
+  const sc=scopeOf('place'), ok=x=>m.all||inS(sc,x); let l=piecesOf(m.p,ok); if(l.length<2)l=AT[m.p].flatMap((x,i)=>sure(x)&&ok(x)?[[m.p,i,i]]:[]);
+  r.q=shuffle(l).slice(0,m.n>0?m.n:m.n?Math.max(2,Math.round(l.length/2)):l.length); if(!set.rest)r.gaps=l.filter(c=>!r.q.includes(c)); return r;
+}
+// the places still to practise: one entry for each piece, as its first missed phrase
+const missedPieces=p=>{const at=new Set();return names(p).flatMap((k,i)=>{const x=log.place[p+'_'+k];return x&&sure(AT[p][i])&&/0$/.test(x[1])&&!at.has(x[0])&&at.add(x[0])?[[p,i,i]]:[]})};
+function puzzleState(p){ const h=names(p).filter((_,i)=>sure(AT[p][i])).map(k=>log.place[p+'_'+k]?.[1]), n=h.filter(Boolean); return !n.length?'':n.some(x=>/0$/.test(x))?'work':n.length===h.length&&!n.some(x=>/h$/.test(x))?'strong':'begun'; }
+const openSpots=()=>{const p=st.q[st.at]?.[0];return [...st.q.slice(st.at),...st.gaps||[]].filter(c=>c[0]===p).sort((a,b)=>a[1]-b[1])}, wordsOf=c=>[...document.querySelectorAll('#lines [data-s]')].filter(e=>inPiece(c,+e.dataset.s));
+const rightSpots=()=>{const c=st.q[st.at], t=plain(c);return openSpots().filter(x=>x===c||plain(x)===t)}; // the same words twice on a page: either place is right
+const mark1=(cls,l)=>{document.querySelectorAll('#lines .'+cls).forEach(e=>e.classList.remove(cls));for(const c of l)for(const e of wordsOf(c))e.classList.add(cls)};
+const shown1=()=>(st.tries||0)>1||late===st.at; // the right place is lit
+let held=null, justPut=null, spotAt=-1; // held: the piece in the hand; justPut: the last one placed; spotAt: the place chosen with the keys
+function letGo(){ if(!held)return; held.box?.remove(); held=null; mark1('aim',[]); $('piece')?.classList.remove('held'); }
+function drawPlace(){
+  const c=st.q[st.at], p=(c||st.q.at(-1))[0], hid=c?openSpots():[]; setPage(p,AT[p].map((_,i)=>i).filter(i=>!hid.some(x=>inPiece(x,i))),{lit:c&&justPut?.[0]===p?AT[p].map((_,i)=>i).filter(i=>inPiece(justPut,i)):[]});
+  if(!c)for(const x of st.q)if(x[0]===p&&st.missed.includes(id(x)))wordsOf(x).forEach(e=>e.classList.add('slip'));
+  if(view==='menu')gameCard(); else placeBox(); if(c){mark1('maybe',hint===st.at?st.maybe||[]:[]);mark1('goes',shown1()?rightSpots():[])} fit();
+}
+// a page that is not known after all: it is taken out of what the reader knows, and another takes its place
+function notMine(p){
+  const c=$('card'), head=el('div','head'), list=el('div','list'); head.append(el('strong','',`Take out page ${p}?`)); c.replaceChildren(head,el('p','',"No game will ask you about it. You can add it back: set up a game, choose Anywhere, then Change."),list);
+  list.append(btn('Take it out',()=>{ const rest=st.retry?st.q.slice(st.at).filter(x=>x[0]!==p):[]; mark(UN[p].filter(has),()=>false); tally(true); if(rest.length)return run(retryPieces(rest)); const q=st.retry||!mineP().length?0:pickPuzzle(); q?run(puzzle(q)):home(); }),btn('Keep it',()=>go('quiz'),'go')); list.querySelector('button').focus({preventScroll:true}); fit();
+}
+const askPlace=()=>late===st.at?"Time's up. It goes in the green place.":st.tries>1?'It goes in the green place.':'Where does this go?', sayPlace=s=>{const a=$('ask');if(a)a.textContent=s};
+function placeBox(){
+  const c=$('card'), cur=st.q[st.at], head=el('div','head'), bar=el('div','bar'), fill=el('i'); c.textContent=''; fill.style.width=st.at/st.q.length*100+'%'; bar.append(fill);
+  if(!cur){ const n=st.q.length, bad=st.q.filter(x=>st.missed.includes(id(x))), k=bad.length, h=helped().filter(x=>!st.missed.includes(x)).length, r=(n-k)/n, stars=el('div','stars'), one=new Set(st.q.map(x=>x[0])).size===1, p=st.q.at(-1)[0]; [r>=.5,r>=.8,!k].forEach((on,i)=>{const x=svg(STAR,on?'on':'');x.style.animationDelay=i*.15+'s';stars.append(x)});
+    head.append(el('strong','',`${n-k} of ${n} right`),stars); c.append(head,el('p','',`${one&&!st.retry?`Page ${p} is full, ma sha Allah.`:k?'':'All in place, ma sha Allah.'}${k||h?` ${[k&&`${k} missed`,h&&`${h} with a hint`].filter(Boolean).join(', ')}.`:''}`.trim()));
+    if(k){const b=btn(k===1?'Practise the one you missed':`Practise the ${k} you missed`,()=>run(retryPieces(bad)),'opt2');b.style.cssText='width:100%;margin-bottom:8px';c.append(b)}
+    const l=puzzlesIn(scopeOf('place')), any=set.where.place.m==='any', n1=l.find(x=>x>p), on=!st.retry&&!any&&n1&&l.every(x=>x===p||donePuz(x)>=donePuz(n1))?n1:0, two=el('div','two'); two.append(btn('Home',()=>show('pages'),'opt2'),btn(on?'Next page':l.length>1?'Another page':'Play again',()=>{const q=on||pickPuzzle();q?run(puzzle(lastPuz=q)):show('pages')},'go')); c.append(two); return; }
+  const strong=el('strong','',askPlace()); strong.id='ask'; strong.setAttribute('aria-live','polite'); head.append(strong);
+  if(openSpots().length>2&&!shown1()&&hint!==st.at){const b=btn('Hint',placeHint);b.id='phint';head.append(b)} if(limit()&&!shown1())head.append(clock()); head.append(menuBtn());
+  bar.setAttribute('role','img'); bar.setAttribute('aria-label',`Piece ${st.at+1} of ${st.q.length}`);
+  const b=btn('',()=>{}); b.id='piece'; b.lang='ar'; b.setAttribute('aria-describedby','ask'); const s=el('span'); s.append(...pieceText(cur)); b.append(s); b.onpointerdown=e=>grab(e,b); b.onkeydown=pieceKeys; c.append(head,bar,b); spotAt=-1; sizePiece();
+}
+// the piece's box is always the same height, so the page above it never moves; long pieces are written a little smaller
+function sizePiece(){ const b=$('piece'); if(!b)return; const s=b.firstChild; let f=27; do b.style.fontSize=f+'px'; while((s.offsetHeight>b.clientHeight-6||s.offsetWidth>b.clientWidth-20)&&--f>13); }
+function fitPlace(){ // all fifteen lines stay clear of the card
+  const m=$('mushaf'), c=$('card'), b=$('lines'), side=innerWidth>=1000||innerHeight<=500&&innerWidth>=560; c.classList.remove('top'); c.style.top=''; pan=null; cardAt=null; m.classList.remove('slide'); b.style.transform=''; sizePiece();
+  if(side)m.style.paddingBottom=''; else if(view!=='menu')m.style.paddingBottom=c.offsetHeight+12+'px';
+  b.style.fontSize=Math.min((m.clientWidth-28)/((DATA[page].wide||14.5)+.02),b.clientHeight/15/1.45)+'px';
+}
+function placeHint(){ // two or three places light up, and one of them is right
+  const me=id(st.q[st.at]), R=rightSpots(), all=openSpots(), others=shuffle(all.filter(x=>!R.includes(x))), M=[R[0]], near=x=>M.some(y=>y[1]===x[2]+1||x[1]===y[2]+1); if(!others.length)return; hint=st.at;
+  for(let k=all.length>3?2:1;k>0&&others.length;k--)M.push(...others.splice(Math.max(0,others.findIndex(x=>!near(x))),1)); st.maybe=M; // places that touch would look like one
+  if(!helped().includes(me))helped().push(me); draw(); sayPlace(`It's one of these ${st.maybe.length===3?'three':'two'}.`); }
+function placeLate(){ const me=id(st.q[st.at]); if(!st.missed.includes(me))st.missed.push(me); st.streak=0; draw(); }
+// the open place under a point, or the one it is nearly touching
+function spotUnder(x,y){
+  let best=null, d=1e9; for(const e of document.querySelectorAll('#lines [data-s].hid')){ const r=e.getBoundingClientRect(), q=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom)); if(q<d){d=q;best=e} }
+  if(!best||d>best.getBoundingClientRect().height*.55)return null; const s=+best.dataset.s; return openSpots().find(c=>inPiece(c,s))||null; }
+function grab(e,b){
+  if(held||busy||view!=='quiz'||e.button||!e.isPrimary)return; e.preventDefault(); try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
+  held={id:e.pointerId,box:null,spot:null,x:e.clientX,y:e.clientY,from:b||null}; if(!b)moveIt(e); }
+function moveIt(e){
+  if(!held||e.pointerId!==held.id)return; const a=$('app').getBoundingClientRect(), {clientX:x,clientY:y}=e;
+  if(held.from&&!held.box){ if(Math.hypot(x-held.x,y-held.y)<6)return; const h=held.box=el('div'); h.id='hold'; h.lang='ar'; h.append(...pieceText(st.q[st.at])); $('app').append(h); held.from.classList.add('held'); held.from.classList.remove('nope'); }
+  const cr=$('card').getBoundingClientRect(), over=x>=cr.left&&x<=cr.right&&y>=cr.top&&y<=cr.bottom, s=over?null:spotUnder(x,y); if(s!==held.spot){held.spot=s;mark1('aim',s?[s]:[])}
+  if(held.box){ // carried just above the finger, so that the place under it can be seen
+    const w=held.box.offsetWidth, h=held.box.offsetHeight, X=Math.max(4,Math.min(a.width-w-4,x-a.left-w/2)); let Y=y-a.top-h-26; if(Y<4)Y=y-a.top+34; held.box.style.transform=`translate(${X}px,${Y}px) rotate(-1.5deg)`; }
+}
+function dropIt(e,off){ if(!held||e.pointerId!==held.id)return; const s=held.spot, tried=held.box||!held.from, over=$('card').getBoundingClientRect(), on=e.clientY<over.top||e.clientX<over.left; letGo(); if(off||!tried)return; if(s)putAt(s); else if(on&&!shown1())sayPlace('Let go on an empty part of the page.'); }
+function putAt(s){
+  if(busy)return; const c=st.q[st.at], me=id(c), R=rightSpots();
+  if(!R.includes(s)&&st.near!==st.at&&!shown1()&&R.some(x=>x[1]===s[2]+1||s[1]===x[2]+1)){ // right beside it: one free go for each piece
+    st.near=st.at; clk={}; draw(); sayPlace('So close! Try the spot next to it.'); mark1('close',[s]); setTimeout(()=>mark1('close',[]),1100); return; }
+  if(!R.includes(s)){ // not there: the piece goes back, with a word about which way to look
+    if(!st.missed.includes(me))st.missed.push(me); st.streak=0; st.tries=(st.tries||0)+1; clk={}; const before=R.every(x=>x[1]<s[1]), after=R.every(x=>x[1]>s[1]); draw(); sayPlace(shown1()?'It goes in the green place.':before?'Not there. It comes earlier.':after?'Not there. It comes later.':'Not there. Try again.');
+    mark1('oops',[s]); setTimeout(()=>mark1('oops',[]),900); $('piece').classList.add('nope'); return; }
+  if(s!==c){ // the same words elsewhere on the page: the two change places in the round
+    const k=st.q.findIndex((x,n)=>n>st.at&&id(x)===id(s)); if(k>0)st.q[k]=c; else st.gaps=st.gaps.map(x=>id(x)===id(s)?c:x); st.q[st.at]=s; for(const l of [st.missed,helped()]){const n=l.indexOf(me);if(n>=0)l[n]=id(s)} }
+  ding(); const now=st.q[st.at], ok=!st.missed.includes(id(now)), d=log.days[dayKey()]??=[0,0], t=Date.now(); while(d.length<5)d.push(0); d[0]++; if(ok)d[1]++; d[4]++;
+  if(ok){st.streak++;st.top=Math.max(st.top,st.streak)}
+  for(let i=now[1];i<=now[2];i++){const k=now[0]+'_'+names(now[0])[i];log.place[k]=[t,((log.place[k]?.[1]||'')+(!ok?0:helped().includes(id(now))?'h':1)).slice(-5)]}
+  st.at++; st.tries=0; st.maybe=null; hint=late=-1; justPut=now; const p=now[0], on=st.q[st.at]?.[0]===p;
+  keep(); if(on){draw();return}
+  busy=true; const box=$('card'); setPage(p,AT[p].map((_,i)=>i),{lit:AT[p].map((_,i)=>i).filter(i=>inPiece(now,i))}); box.querySelector('.bar i').style.width=st.at/st.q.length*100+'%'; $('piece').classList.add('held'); calmCard(); $('phint')?.remove(); sayPlace(st.at<st.q.length?'Now the next page.':'That was the last one.'); fit(); timer=setTimeout(()=>{busy=false;justPut=null;draw()},1000);
+}
+// with a keyboard: the arrows step through the open places, Enter puts the piece there
+function pieceKeys(e){ const l=openSpots(), d={ArrowDown:1,ArrowLeft:1,ArrowUp:-1,ArrowRight:-1}[e.key]; if(d){e.preventDefault();spotAt=(spotAt<0?d>0?0:l.length-1:spotAt+d+l.length)%l.length;mark1('aim',[l[spotAt]]);sayPlace(`Place ${spotAt+1} of ${l.length}`)} else if((e.key==='Enter'||e.key===' ')&&l[spotAt]){e.preventDefault();const s=l[spotAt];mark1('aim',[]);putAt(s);$('piece')?.focus({preventScroll:true})} }
+// Anywhere takes in everything the reader has ticked, so it says what that is, and lets them put right how much of each they know
+let fromOpen=false;
+function drawFrom(){
+  const js=[...new Set(mineP().flatMap(p=>UN[p].filter(has).map(juzOf)))].sort((a,b)=>a-b), F=js.filter(j=>state('j',j)==='on'), P=js.filter(j=>!F.includes(j)), l=READY.filter(g=>mineOf(g).length), every=Object.keys(PG).every(u=>has(+u)&&got(+u).length===ayahs(+u).length);
+  $('gjuz').textContent=js.length>5?every?'From everything in the app.':`From the ${js.length} juz' you know${P.length?', some in part':''}.`:`From ${[F.length&&`Juz' ${listed(F)}`,P.length&&`part of Juz' ${listed(P)}`].filter(Boolean).join(F.length>1||P.length>1?', and ':' and ')}.`;
+  $('gchange').textContent=fromOpen?'Close':'Change'; $('gchange').setAttribute('aria-label',fromOpen?'Close':'Change what I know'); $('gchange').setAttribute('aria-expanded',fromOpen); $('gchange').onclick=()=>{fromOpen=!fromOpen;drawFrom()}; $('gmine').hidden=!fromOpen; $('gadd').onclick=()=>{after='game';show('pick')};
+  $('gparts').replaceChildren(...l.map(g=>{const ids=GROUP[g].ids, n=unitsOf(ids).length, k=unitsOf(mineOf(g)).length, all=ids.every(u=>has(u)&&got(u).length===ayahs(u).length), li=el('li'), s=el('span','',GROUP[g].name), b=btn('Change',()=>{cur=g;after='game';show('mine')});
+    s.append(el('small','',all?n===1?'All of it':`All ${n} pages`:k<n?`${k} of ${n} pages`:'Part of it')); b.setAttribute('aria-label',`Change what I know of ${GROUP[g].name}`); li.append(s,b); return li}));
+}
 function drawSetup(){
-  const G=GAMES[gm], sc=scopeOf(gm), {w}=sc, fill=gm==='fill', redo=()=>{write(CH,set);drawSetup()};
+  const G=GAMES[gm], sc=scopeOf(gm), {w}=sc, fill=gm==='fill', puz=gm==='place', redo=()=>{write(CH,set);drawSetup()};
   const seg3=(box,l,on,fn)=>$(box).replaceChildren(...l.map(([k,h])=>{const b=btn(h,()=>{fn(k);redo();$(box).querySelector(`[data-m="${k}"]`)?.focus({preventScroll:true})});b.dataset.m=k;b.setAttribute('aria-pressed',on===k);return b}));
   $('gname').textContent=G.name; $('gtext').textContent=G.text;
   seg3('gwhere',[['any','Anywhere'],['j',"Juz'"],['s','Surah']],w.m,m=>{if(w.m!==m)set.where[gm]={m,k:m==='any'?0:m==='j'&&w.m==='s'?juzOf([...sc.ids][0]):m==='s'&&w.m==='j'?PG[[...sc.ids][0]].s:0,how:'all'}});
@@ -877,14 +1021,21 @@ function drawSetup(){
   $('gnext').hidden=!fill||w.m!=='any'||!drawStarted();
   // how much of it is known, asked once, then which part of that to go over
   $('gknow').hidden=!sc.know; $('gpart').hidden=w.m==='any';
-  const part=(how,span,x,P,all)=>{ seg3(how,[['all',all],['p','By page'],['a','By ayah']],x.how,v=>{if(x.how!==v){x.how=v;delete x.f;delete x.t}});
+  const part=(how,span,x,P,all)=>{ seg3(how,puz?how==='gkhow'?[['all',all],['p','Some pages'],['a','Some ayahs']]:[['all','All pages'],['p','Choose pages']]:[['all',all],['p','By page'],['a','By ayah']],x.how,v=>{if(x.how!==v){x.how=v;delete x.f;delete x.t}});
     const many=new Set(P.G.map(y=>PG[y[0]].s)).size>1, sel=(name,key)=>{const a=el('label','',name), s=el('select');
       if(x.how==='p')for(const p of P.L)s.append(Object.assign(el('option','','Page '+p),{value:p}));
       else for(const [u,as] of P.G){const o=el('optgroup');o.label=(many?NAME(PG[u].s)+', page ':'Page ')+PG[u].p;for(const n of as)o.append(Object.assign(el('option','',(many?NAME(PG[u].s)+' ':'Ayah ')+n),{value:PG[u].s+':'+n}));s.append(o)}
       s.value=x[key]; s.onchange=()=>{x[key]=x.how==='p'?+s.value:s.value;if(P.L.indexOf(x.t)<P.L.indexOf(x.f))x[key==='f'?'t':'f']=x[key];redo()}; a.append(s); return a};
     $(span).replaceChildren(...x.how==='all'?[]:[sel('From','f'),sel('To','t')]); };
+  $('q4').textContent=`How much of ${puz&&w.m!=='any'?w.m==='j'?`Juz' ${w.k}`:NAME(w.k):'it'} do you know?`; $('grest').hidden=!puz||!set.count.place; $('gfrom').hidden=w.m!=='any'; if(w.m==='any')drawFrom();
   if(sc.know){ part('gkhow','gkspan',w.know,sc.know,'All of it'); $('gtell').hidden=!sc.know.part; }
-  if(w.m!=='any'){ part('ghow','gspan',w,sc.recap,'All'); const g=w.m==='s'?w.k:'j'+w.k; $('gmore').hidden=!!sc.know||!GROUP[g]; $('gmore').onclick=()=>{cur=g;after='game';show('mine')}; }
+  if(w.m!=='any'){ part('ghow','gspan',w,sc.recap,'All'); const g=w.m==='s'?w.k:'j'+w.k; $('gmore').hidden=puz||!!sc.know||!GROUP[g]; $('gmore').onclick=()=>{cur=g;after='game';show('mine')}; }
+  $('q2').textContent=puz?'Which pages?':'Which part would you like to recap?';
+  if(puz){ // how much of the page to take out
+    $('gpart').hidden=w.m==='any'||!!sc.know||unitsOf([...sc.ids]).length<2;
+    $('q3').textContent='How many pieces?'; seg3('gways',[[3,'3'],[-1,'Half'],[0,'Whole page']],set.count.place,k=>{set.count.place=k}); $('grestb').setAttribute('aria-checked',set.rest); $('grestb').onclick=()=>{set.rest=!set.rest;redo()}; $('gwayt').textContent=set.count.place?`Put ${set.count.place===3?'3 pieces':'half the page'} back${set.rest?'. The rest is there to help.':' on a blank page.'}`:'Fill the whole page. Only the ayah markers are there.';
+    const n=puzzlesIn(sc).length; $('gcount').hidden=true; $('gtime').replaceChildren('Timer for each piece',timeDrop('place')); $('gnote').textContent=n>1?"You'll get one page at a time.":''; $('ggo').disabled=!n; $('ggo').textContent=n?G.go:'Choose a bit more'; return; }
+  $('q3').textContent='How do you want to answer?';
   // how to answer: Fill the Page can hold the options back until the reader has recited
   const ways=fill?[['cards','Flashcards','Pick what comes next from three options.'],['voice','Recite first','Say it out loud, then the three options appear.']]:[['cards','Flashcards','Pick the answer from three options.'],['voice','From memory','Say it out loud, check the answer, then mark yourself. A hint gives you the next part.']], on=fill?recite?'voice':'cards':way;
   seg3('gways',ways,on,k=>{if(fill){recite=k==='voice';write('hifz-recite',recite)}else{way=k;write(WAY,k)}}); $('gwayt').textContent=ways.find(x=>x[0]===on)[2];
@@ -1072,7 +1223,7 @@ function drawPl(move){
 
 /* Screens: surahs you know, then pages, then a moment to prepare, then the quiz */
 const TABS=['pages','progress','settings'];
-function show(v){ screen=v; if(TABS.includes(v)&&planOn){planOn=false;recite=!!read('hifz-recite')} for(const x of ['welcome','pick','mine','what','range','game','pages','progress','settings','looks','plan','why','fb','prep'])$(x).hidden=x!==v; $('tabs').hidden=!TABS.includes(v); for(const b of $('tabs').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'); $('card').inert=$('mushaf').inert=v!=='quiz'; $('mushaf').style.visibility=$('card').style.visibility=v==='quiz'?'':'hidden';
+function show(v){ screen=v; if(v!=='quiz')$('app').classList.remove('placing'); if(TABS.includes(v)&&planOn){planOn=false;recite=!!read('hifz-recite')} for(const x of ['welcome','pick','mine','what','range','game','pages','progress','settings','looks','plan','why','fb','prep'])$(x).hidden=x!==v; $('tabs').hidden=!TABS.includes(v); for(const b of $('tabs').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'); $('card').inert=$('mushaf').inert=v!=='quiz'; $('mushaf').style.visibility=$('card').style.visibility=v==='quiz'?'':'hidden';
   if(v==='welcome')openWelcome(); if(v==='game'){drawSetup();$('game').querySelector('.scroll').scrollTop=0} if(v==='fb')drawFb(); if(v==='settings'){drawSettings();$('settings').querySelector('.scroll').scrollTop=0} if(v==='looks')drawLooks(); if(v==='plan'){drawPl();$('plbody').scrollTop=0} if(v==='progress'){openWhich(false);drawPages();$('progress').querySelector('.scroll').scrollTop=0} if(v==='pages'){drawHome();$('pages').querySelector('.scroll').scrollTop=0} if(v==='what'){drawWhat();$('what').querySelector('.scroll').scrollTop=0} if(v==='range'){chosen=new Set([...chosen].filter(p=>GROUP[cur].ids.some(u=>PG[u].p===p&&has(u))));chosenS=new Set([...chosenS].filter(s=>GROUP[cur].s.includes(s)));if(by!=='p')by=GROUP[cur].s.length>1?'s':'a';drawRange();$('range').querySelector('.scroll').scrollTop=0;toJuz()} if(v==='mine'){startMine();drawMine();$('mlist').scrollTop=$('mayahs').scrollTop=0} if(v==='pick'){$('find').value='';undo=[];setMode('j')} trail(); }
 function stars(r){ const d=el('div','stars'); ROUND([r]).forEach(on=>d.append(svg(STAR,on?'on':''))); d.setAttribute('role','img'); d.setAttribute('aria-label',ROUND([r]).filter(Boolean).length+' of 3 stars'); return d; }
 const listed=a=>a.length<2?''+a[0]:a.slice(0,-1).join(', ')+' and '+a.at(-1);
@@ -1106,17 +1257,27 @@ function drawSettings(){ drawAdd(); $('addset').hidden=true; $('toadd').setAttri
 function drawWeek(){
   const days=[6,5,4,3,2,1,0].map(n=>{const t=new Date();t.setDate(t.getDate()-n);return {n,t,d:log.days[dayKey(t)]||[0,0]}}), top=Math.max(10,...days.map(x=>x.d[0])), name=x=>x.n?x.n===1?'Yesterday':x.t.toLocaleDateString('en-GB',{weekday:'long'}):'Today';
   $('week').replaceChildren(...days.map(x=>{const b=btn('',()=>{pickDay=x.n;drawWeek();$('week').children[6-x.n].focus({preventScroll:true})}), c=el('div','col'), i=el('i');i.style.height=x.d[0]?Math.max(6,x.d[0]/top*100)+'%':'0';c.append(i);b.append(c,el('span','',x.n?x.t.toLocaleDateString('en-GB',{weekday:'short'}):'Today'));b.setAttribute('aria-pressed',x.n===pickDay);b.setAttribute('aria-label',`${name(x)}, ${x.d[0]} answers`);return b}));
-  const x=days[6-pickDay], [all,,tu=0,sp=0]=x.d, by=[[all-tu-sp,'Fill the Page'],[tu,'Turn the Page'],[sp,'Spot Test']].filter(y=>y[0]>0);
+  const x=days[6-pickDay], [all,,tu=0,sp=0,pz=0]=x.d, by=[[all-tu-sp-pz,'Fill the Page'],[tu,'Turn the Page'],[sp,'Spot Test'],[pz,'Page Puzzle']].filter(y=>y[0]>0);
   $('daysay').replaceChildren(el('b','',all?`${name(x)}: ${all} ${all===1?'answer':'answers'}`:`${name(x)}: nothing yet`.replace(/(Yesterday|day): nothing yet/,(m,d)=>x.n?d+': a day off':m)),el('span','',by.length?by.map(y=>`${y[0]} ${y[1]}`).join(', '):x.n?'Tap a bar to see what you did that day.':'Play any game and your bar starts to grow.'));
 }
-let openT=null; // the juz' unfolded in the page turns
-function drawTurns(){
-  const by={}; for(const p of turnsIn())(by[juzOf(AT[p][0].u)]??=[]).push(p); const js=Object.keys(by).map(Number), stuck=js.flatMap(j=>by[j]).filter(p=>turnState(p)==='shaky'); if(openT===null&&js.length)openT=js.find(j=>by[j].some(p=>turnState(p)))??js[0];
-  $('tstuck').hidden=!stuck.length; $('tstuck').textContent=stuck.length===1?'Practise the one you got stuck on':'Practise the ones you got stuck on'; $('tstuck').onclick=()=>again1('turn',stuck.map(p=>[p,0]));
-  $('tlist').replaceChildren(...js.map(j=>{ const d=el('details'), s=el('summary','',`Juz' ${j}`), strip=el('div','strip'), g=el('div','links'); d.dataset.j=j; d.open=openT===j; d.ontoggle=()=>{if(d.open){openT=j;for(const o of $('tlist').children)if(o!==d)o.open=false}else if(openT===j)openT=0};
-    for(const p of by[j]){ const c=turnState(p), b=btn(`${p-1}–${p}`,()=>again1('turn',[[p,0]]),c); b.dataset.p=p; b.setAttribute('aria-label',`Page ${p-1} to ${p}, ${c==='solid'?'carried on':c==='shaky'?'got stuck or needed a hint':'not tried yet'}`); g.append(b); strip.append(el('i',c)); }
+let openT=null, openZ=null; // the juz' unfolded in the page turns, and in the puzzles
+// pages by juz', one juz' unfolded at a time. o: what is open, state and say for each page, label for its button, play for a tap
+function juzList(box,ps,o,put,{state,say,label,play,cls}){
+  const by={}; for(const p of ps)(by[juzOf(UN[p].find(u=>sure(AT[p][0])?u===AT[p][0].u:has(u)))]??=[]).push(p); const js=Object.keys(by).map(Number); if(o===null&&js.length)put(o=js.find(j=>by[j].some(state))??js[0]);
+  box.replaceChildren(...js.map(j=>{ const d=el('details'), s=el('summary','',`Juz' ${j}`), strip=el('div','strip'), g=el('div',cls); d.dataset.j=j; d.open=o===j; d.ontoggle=()=>{if(d.open){put(o=j);for(const x of box.children)if(x!==d)x.open=false}else if(o===j)put(o=0)};
+    for(const p of by[j]){ const c=state(p), b=btn(label(p),()=>play(p),c); b.dataset.p=p; b.setAttribute('aria-label',say(p,c)); g.append(b); strip.append(el('i',c)); }
     s.append(svg('M8 4l9 8-9 8z'),strip); d.append(s,g); return d; }));
-  if(!js.length)$('tlist').replaceChildren(el('p','pnote','You need two pages in a row that you know.'));
+}
+function drawTurns(){
+  const l=turnsIn(), stuck=l.filter(p=>turnState(p)==='shaky');
+  $('tstuck').hidden=!stuck.length; $('tstuck').textContent=stuck.length===1?'Practise the one you got stuck on':'Practise the ones you got stuck on'; $('tstuck').onclick=()=>again1('turn',stuck.map(p=>[p,0]));
+  juzList($('tlist'),l,openT,v=>openT=v,{state:turnState,cls:'links',label:p=>`${p-1}–${p}`,say:(p,c)=>`Page ${p-1} to ${p}, ${c==='solid'?'carried on':c==='shaky'?'got stuck or needed a hint':'not tried yet'}`,play:p=>again1('turn',[[p,0]])});
+  if(!l.length)$('tlist').replaceChildren(el('p','pnote','You need two pages in a row that you know.'));
+}
+function drawPuzzles(){
+  const l=puzzlesIn(), miss=l.flatMap(missedPieces), n=miss.length;
+  $('zmiss').hidden=!n; $('zmiss').textContent=n===1?'Practise the piece you missed':n>20?'Practise 20 pieces you missed':`Practise the ${n} pieces you missed`; $('zmiss').onclick=()=>run(retryPieces(miss.slice(0,20)));
+  juzList($('zlist'),l,openZ,v=>openZ=v,{state:puzzleState,cls:'squares',label:p=>p,say:(p,c)=>`Page ${p}, ${{strong:'all in place',work:'some missed',begun:'getting there','':'not tried yet'}[c]}`,play:p=>run(puzzle(p,0,true))});
 }
 let allMiss=false;
 function drawSpots(){
@@ -1133,14 +1294,15 @@ function drawStarted(){ // rounds of Fill the Page left unfinished; false when t
   return l.length>0;
 }
 const daysRun=()=>{let n=0, t=new Date(); if(!log.days[dayKey(t)])t.setDate(t.getDate()-1); while(log.days[dayKey(t)]){n++;t.setDate(t.getDate()-1)} return n};
-// has this game been played? Until then its row says what it is and Play opens the set-up; after that Play starts it again with the last choices
+// has this game been played? Until then its row says what it is; after that, the last choices. Play opens the set-up either way
 const played=g=>g==='fill'?Object.values(log.pages).some(r=>Object.keys(r.segs).length):Object.keys(log[g]).length>0;
 function drawHome(){
+  fromOpen=false;
   const nm=read(NM)||''; $('hi').replaceChildren(...nm?[el('small','','Assalamu alaikum'),nm]:['Assalamu alaikum']); $('askname').hidden=!!nm||(read(NONAME)||0)>3;
   const n=daysRun(); $('run').hidden=!n; $('run').replaceChildren(svg(FLAME),`${n} ${n===1?'day':'days'}`); $('run').setAttribute('aria-label',`${n} ${n===1?'day':'days'} in a row`);
   drawPlan(); drawAdd();
-  for(const g of ['fill','turn','spot']){ let s=GAMES[g].line; if(played(g)){ const sc=scopeOf(g), {m,k}=sc.w, c=set.count[g], all=g==='fill'?0:(g==='turn'?turnsIn(sc):spotsIn(sc)).length;
-      s=[m==='any'?'Anywhere':m==='j'?`Juz' ${k}`:NAME(k),g==='fill'?recite?'recite first':'flashcards':`${c&&c<all?c:'all'} ${g==='turn'?'pages':'ayahs'}`].join(', '); }
+  for(const g of Object.keys(GAMES)){ let s=GAMES[g].line; if(played(g)){ const sc=scopeOf(g), {m,k}=sc.w, c=set.count[g], all=g==='fill'||g==='place'?0:(g==='turn'?turnsIn(sc):spotsIn(sc)).length;
+      s=[m==='any'?'Anywhere':m==='j'?`Juz' ${k}`:NAME(k),g==='fill'?recite?'recite first':'flashcards':g==='place'?c===3?'3 pieces':c?'half a page':'whole page':`${c&&c<all?c:'all'} ${g==='turn'?'pages':'ayahs'}`].join(', '); }
     $('last-'+g).textContent=s; document.querySelector(`.play[data-g=${g}]`).setAttribute('aria-label',`Play ${GAMES[g].name}`); }
 }
 let openP=null, onP=0, allWeak=false; // in Progress: the juz' unfolded (0 for none), and the page being looked at
@@ -1167,7 +1329,7 @@ function drawPages(){
   const on1=shownGames(); if(!on1.includes(ptab))ptab=on1[0]; drawWhich();
   $('ptabs').hidden=on1.length<2; $('pone').hidden=on1.length>1; $('pone').textContent=GAMES[ptab].name;
   $('ptabs').replaceChildren(...on1.map(k=>[k,GAMES[k].name]).map(([k,l])=>{const b=btn(l,()=>{ptab=k;drawPages();$('ptabs').querySelector(`[data-t="${k}"]`).focus({preventScroll:true})});b.dataset.t=k;b.setAttribute('aria-pressed',ptab===k);return b}));
-  for(const k of Object.keys(GAMES))$('p'+k).hidden=ptab!==k; if(ptab==='turn')drawTurns(); if(ptab==='spot')drawSpots();
+  for(const k of Object.keys(GAMES))$('p'+k).hidden=ptab!==k; if(ptab==='turn')drawTurns(); if(ptab==='spot')drawSpots(); if(ptab==='place')drawPuzzles();
   const w=$('weak'); w.textContent='';
   for(const p of mineP()){ const {s:sn,a}=PG[UN[p][0]], j=rec(p).segs[names(p)[0]]; if(j&&shaky(j[1])&&sure(AT[p][0])&&ended(p-1)){ const li=el('li'), s=el('span','',`Join of pages ${p-1} and ${p}`), b=btn('Practise',()=>run(fresh('weak',[[p,0]]))); b.setAttribute('aria-label',`Practise the join of pages ${p-1} and ${p}`); s.append(el('small','',a===1?`Into ${NAME(sn)}`:`${NAME(sn)}, ayah ${a-1} into ayah ${a}`)); li.append(s,b); w.append(li); }
     const k=weakOf(p); if(!k.length)continue; const ss=[...new Set(k.map(x=>AT[p][x[1]].s))], as=[...new Set(k.map(x=>AT[p][x[1]].a))], li=el('li'), s=el('span','',`Page ${p}`), b=btn('Practise',()=>run(fresh('weak',k.map(x=>[p,x[1]])))); b.setAttribute('aria-label',`Practise ${k.length} ${k.length===1?'phrase':'phrases'} on page ${p}`); s.append(el('small','',(ss.length>1?listed(ss.map(NAME)):NAME(ss[0])+(as.length>1?', ayahs ':', ayah ')+listed(as))+` · ${k.length} ${k.length===1?'phrase':'phrases'}`)); li.append(s,b); w.append(li); }
@@ -1188,13 +1350,13 @@ const partOf=(s,p)=>{const u=UN[p].filter(x=>PG[x].s===s&&has(x)), l=u.flatMap(g
 const open=p=>run(midway(p)||fresh('page',wholePage(p)));
 async function run(round,on=false){
   planOn=on;
-  const need=[...new Set(round.q.flatMap(([p,i])=>i?[p]:[p-1,p]))], t0=Date.now(), jobs=[face('hafs','fonts/hafs.woff2'),document.fonts.load('20px bas','ﭑ')]; let n=0;
+  const need=[...new Set(round.q.flatMap(([p,i])=>i||round.kind==='place'?[p]:[p-1,p]))], t0=Date.now(), jobs=[face('hafs','fonts/hafs.woff2'),document.fonts.load('20px bas','ﭑ')]; let n=0;
   $('pbar').style.width='0'; $('ptitle').textContent=`Preparing ${round.game?GAMES[round.kind].name:called(round,true)}`; const sl=[...new Set(round.q.map(x=>who(x).s))], sn=sl.length===1?NAME(sl[0]):'these surahs', others=mySurahs().filter(x=>!sl.includes(x)).length;
-  $('ptext').textContent=others?`Finding similar phrases in ${sn} and the other ${others===1?'surah':'surahs'} you know.`:`Finding similar phrases in ${sn}.`; show('prep');
+  $('ptext').textContent=others?`Finding similar phrases in ${sn} and the other ${others===1?'surah':'surahs'} you know.`:`Finding similar phrases in ${sn}.`; if(round.kind==='place')$('ptext').textContent='Cutting the page into pieces.'; show('prep');
   for(const p of need)jobs.push(face('p'+p,`fonts/${p}.woff2`),DATA[p]?Promise.resolve():fetch(`pages/${p}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{DATA[p]=d;return Promise.all((d.also||[]).map(f=>face('p'+f,`fonts/${f}.woff2`)))}));
   try{
     await Promise.all(jobs.map(x=>x.then(()=>{$('pbar').style.width=++n/jobs.length*100+'%'})));
-    st=round; shown=hint=bare1=carry=late=-1; step=0; if(st.game)ptab=st.kind; else ptab='fill'; prepare();
+    st=makePuzzle(round); justPut=null; shown=hint=bare1=carry=late=-1; step=0; if(st.game)ptab=st.kind; else ptab='fill'; prepare();
     await new Promise(r=>setTimeout(r,Math.max(0,900-(Date.now()-t0))));
     if(screen!=='prep')return;
     show('quiz'); go('quiz');
@@ -1386,16 +1548,18 @@ function drawLooks(){ const d=document.documentElement.dataset; document.querySe
 look(document.documentElement.dataset.look||'',document.documentElement.dataset.colour||''); $('look').onclick=e=>{const b=e.target.closest('button');if(b){write('hifdh-look',b.dataset.l);look(b.dataset.l,document.documentElement.dataset.colour||'')}};
 const ask=on=>{$('sure').hidden=!on;$('reset').hidden=on;if(on)$('sure').scrollIntoView({block:'end'})};
 $('reset').onclick=()=>ask(true); $('nowipe').onclick=()=>ask(false);
-$('wipe').onclick=()=>{const t=Date.now();wipe(t);write(KT,t);write(LOG,log);ask(false);show('pick');sync(0)}; $('done').onclick=()=>{ write(SEEN,1); tidy(); jot(); home(); };
+$('wipe').onclick=()=>{const t=Date.now();wipe(t);write(KT,t);write(LOG,log);ask(false);show('pick');sync(0)}; $('done').onclick=()=>{ write(SEEN,1); tidy(); jot(); const a=after; after='pages'; a==='game'&&mineP().length?show('game'):home(); };
 
 $('sound').onclick=()=>setSound(!sound); $('later').onclick=()=>{write(NONAME,9);drawHome()}; for(const b of $('tabs').children)b.onclick=()=>b.dataset.v==='pages'?home():show(b.dataset.v); $('namer').onclick=()=>{const on=$('rename').hidden;$('rename').hidden=!on;$('namer').setAttribute('aria-expanded',on);if(on)$('nm2').focus()}; { const m=$('mushaf'); let at=null; // slide a tall ayah with a finger, the mouse or its wheel
   m.onpointerdown=e=>{if(pan&&e.isPrimary&&!e.button){at=e.clientY-pan.y;try{m.setPointerCapture(e.pointerId)}catch{}}}; m.onpointermove=e=>{if(at!==null&&pan&&e.isPrimary)slide(e.clientY-at)}; m.onpointerup=m.onpointercancel=()=>at=null;
+  m.addEventListener('pointerdown',e=>{if(st?.kind==='place'&&screen==='quiz'&&st.at<st.q.length)grab(e)}); const A=$('app'); A.addEventListener('pointermove',moveIt); A.addEventListener('pointerup',e=>dropIt(e)); A.addEventListener('pointercancel',e=>dropIt(e,true));
   m.addEventListener('wheel',e=>{if(pan){e.preventDefault();slide(pan.y-e.deltaY)}},{passive:false}); }
-$('pshow').onclick=()=>{const on=$('pwhich').hidden;openWhich(on);if(on)$('pwhich').scrollIntoView({block:'end',behavior:calm.matches?'auto':'smooth'})}; $('addgo').onclick=()=>openAdd('addgo','addhow'); $('toadd').onclick=()=>openAdd('toadd','addset'); $('addx').onclick=()=>{write(HOMED,1);drawAdd();$('gspot').focus({preventScroll:true})}; $('plback').onclick=()=>planBack(); $('plgo').onclick=planNext; $('plmore').onclick=()=>newPlan(); $('toplan').onclick=()=>hasPlan()?editPlan():newPlan(); $('tolook').onclick=()=>show('looks'); $('lback').onclick=()=>show('settings'); for(const b of document.querySelectorAll('.play'))b.onclick=()=>{gm=b.dataset.g;const sc=scopeOf(gm);played(gm)&&!sc.know&&start1()||show('game')}; $('tofb').onclick=()=>show('fb'); $('towhy').onclick=()=>show('why'); $('yback').onclick=()=>show('settings'); $('fback').onclick=()=>show('settings'); $('fform').onsubmit=sendFb; $('ftext').oninput=$('fmail').oninput=()=>{$('fsay').textContent=''}; $('fmore').onclick=()=>drawFb(); $('fhome').onclick=home;
+$('pshow').onclick=()=>{const on=$('pwhich').hidden;openWhich(on);if(on)$('pwhich').scrollIntoView({block:'end',behavior:calm.matches?'auto':'smooth'})}; $('addgo').onclick=()=>openAdd('addgo','addhow'); $('toadd').onclick=()=>openAdd('toadd','addset'); $('addx').onclick=()=>{write(HOMED,1);drawAdd();$('gspot').focus({preventScroll:true})}; $('plback').onclick=()=>planBack(); $('plgo').onclick=planNext; $('plmore').onclick=()=>newPlan(); $('toplan').onclick=()=>hasPlan()?editPlan():newPlan(); $('tolook').onclick=()=>show('looks'); $('lback').onclick=()=>show('settings'); for(const b of document.querySelectorAll('.play'))b.onclick=()=>{gm=b.dataset.g;show('game')}; // always the set-up first, with the last choices filled in
+ $('tofb').onclick=()=>show('fb'); $('towhy').onclick=()=>show('why'); $('yback').onclick=()=>show('settings'); $('fback').onclick=()=>show('settings'); $('fform').onsubmit=sendFb; $('ftext').oninput=$('fmail').oninput=()=>{$('fsay').textContent=''}; $('fmore').onclick=()=>drawFb(); $('fhome').onclick=home;
 $('askname').onsubmit=e=>{e.preventDefault();$('nm').blur();keepName($('nm').value);drawHome()}; $('rename').onsubmit=e=>{e.preventDefault();$('nm2').blur();keepName($('nm2').value);drawSettings();$('namer').focus()}; $('nm2').oninput=()=>{$('rename').querySelector('button').textContent='Save'};
-$('gturn').onclick=()=>{gm='turn';show('game')}; $('gspot').onclick=()=>{gm='spot';show('game')}; $('gback').onclick=()=>show('pages'); $('ggo').onclick=()=>{tell(scopeOf(gm));start1()};
+$('gturn').onclick=()=>{gm='turn';show('game')}; $('gspot').onclick=()=>{gm='spot';show('game')}; $('gplace').onclick=()=>{gm='place';show('game')}; $('gback').onclick=()=>show('pages'); $('ggo').onclick=()=>{tell(scopeOf(gm));start1()};
 // starts the game that is set up in gm; false when nothing fits it any more
-function start1(){ const q=gm==='fill'?fillRound():deal(gm); if(!q||gm!=='fill'&&!q.length)return false; if(gm==='fill'&&set.where.fill.m==='any')lastAny=q.q[0][0]; run(gm==='fill'?q:round2(gm,q,way)); return true; }
+function start1(){ if(gm==='place'){const p=pickPuzzle();return p?(run(puzzle(p)),true):false} const q=gm==='fill'?fillRound():deal(gm); if(!q||gm!=='fill'&&!q.length)return false; if(gm==='fill'&&set.where.fill.m==='any')lastAny=q.q[0][0]; run(gm==='fill'?q:round2(gm,q,way)); return true; }
 $('wskip').onclick=$('wgo').onclick=()=>{write(MET,1);read(SEEN)?home():show('pick')}; $('wscroll').onscroll=()=>followWelcome();
 addEventListener('keydown',e=>{ if(screen!=='quiz'||e.metaKey||e.ctrlKey||e.altKey)return; const b=document.querySelectorAll('.opt')[+e.key-1]; if(b&&!b.disabled)b.click() });
 function boot(d){
