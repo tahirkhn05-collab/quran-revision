@@ -260,6 +260,10 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}butto
 .screen:not([hidden],#welcome,#prep,#plan){animation:screen .18s ease-out}@keyframes screen{0%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.fill .mvg{transform:scaleX(0)!important}}
 </style>
+<script>/* Phones from before 2024 (iPhones before iOS 17.5) do not know light-dark(), and would show no colours at all: there, the right one of each pair is written in */
+if(!window.CSS?.supports?.('color','light-dark(red,red)')){ const s=document.currentScript.previousElementSibling, src=s.textContent, dark=matchMedia('(prefers-color-scheme:dark)');
+  const put=()=>{ const {look,theme}=document.documentElement.dataset, d=look||theme?(look||theme)==='dark':dark.matches; s.textContent=src.replace(/light-dark\(((?:[^(),]|\([^()]*\))+),((?:[^(),]|\([^()]*\))+)\)/g,(m,a,b)=>d?b:a) };
+  put(); dark.addEventListener?.('change',put); new MutationObserver(put).observe(document.documentElement,{attributes:true,attributeFilter:['data-look','data-theme']}); }</script>
 </head>
 <body>
 <main id="app">
@@ -467,7 +471,7 @@ for(const s of Object.keys(BOOK).map(Number))for(const [p,a,z,j,h,w] of BOOK[s])
 for(const p in SHAPE)AT[p]=SHAPE[p].flatMap(([k,n])=>{const [x,y]=String(k).split(':'), s=y?+x:PG[UN[p][0]].s, a=+(y||x);return [...Array(n)].map((_,j)=>({s,a,j,u:BY[s+':'+p]}))});
 const pagesIn=s=>BOOK[s].map(x=>BY[s+':'+x[0]]), unitsOf=ids=>[...new Set(ids.map(u=>PG[u].p))].sort((a,b)=>a-b);
 /* Groups are what the reader picks from: a surah, or a whole juz' where the surahs are short and share pages */
-const JOINED=[29,30], SEVERAL=[18,29,30], GROUP={}, add=(g,name,s)=>{(GROUP[g]??={id:g,name,s:[],ids:[]}).s.push(s);GROUP[g].ids.push(...pagesIn(s))}; for(const s of Object.keys(BOOK).map(Number)){ const j=BOOK[s][0][3]; add(s,NAME(s),s); if(SEVERAL.includes(j))add('j'+j,`Juz' ${j}`,s); }
+const JOINED=[28,29,30], SEVERAL=[18,28,29,30], GROUP={}, add=(g,name,s)=>{(GROUP[g]??={id:g,name,s:[],ids:[]}).s.push(s);GROUP[g].ids.push(...pagesIn(s))}; for(const s of Object.keys(BOOK).map(Number)){ const j=BOOK[s][0][3]; add(s,NAME(s),s); if(SEVERAL.includes(j))add('j'+j,`Juz' ${j}`,s); }
 // the headings on the home page: a surah, or the whole juz' where the surahs are short and share pages
 const homeOf=s=>JOINED.includes(BOOK[s][0][3])?'j'+BOOK[s][0][3]:s, READY=[...new Set(Object.keys(BOOK).map(Number).sort((a,b)=>a-b).map(homeOf))], partPages=i=>BOOK[PARTS[i].s]?pagesIn(PARTS[i].s).filter(u=>PG[u].part===i):[];
 let pages=new Set(), some=new Map(), asked=new Set(), cur=READY[0]; // asked: groups whose pages the reader has gone through; cur: the one being chosen from
@@ -584,13 +588,15 @@ addEventListener('visibilitychange',()=>{if(document.hidden&&store){clearTimeout
 const bare=t=>t.normalize('NFD').replace(/[^\p{Lo} ]/gu,'');
 function plan(k,c=st.q[k]){
   const [p,i]=c, s=seg(c), segs=DATA[p].segs, hidden=st.game?blank(st.q[k]):new Set(st.q.slice(k).filter(x=>x[0]===p).map(x=>x[1]));
-  const away=s.s.filter(x=>BY[x[0]+':'+x[2]]?kn(BY[x[0]+':'+x[2]],x[1])&&(i||x[2]!==p-1):knows(x[0],x[1])).map(([s,a,pp,score,t])=>({s,a,p:pp,t,r:score+Math.random()*.35})).sort((a,b)=>b.r-a.r);
-  const T=AT[p][0].s, me=s.u||T, all=s.w.map(([a,j,t,u=T],n)=>({a,u,un:u===me?'':NAME(u),t,on:i?'on this page':'on page '+p,ahead:j<0?segs.some((x,m)=>x.a===a&&(x.u||T)===u&&hidden.has(m)):hidden.has(j),r:Math.random()*3-n})).sort((a,b)=>b.r-a.r), here=all.filter(x=>kn(BY[x.u+':'+p],x.a)), clash=t=>t.startsWith(s.t)||s.t.startsWith(t);
+  // r: how alike it is to the answer, on one scale for every phrase, with a little chance so the options are not the same every time
+  const luck=()=>Math.random()*.15, byR=(a,b)=>b.r-a.r;
+  const away=s.s.filter(x=>BY[x[0]+':'+x[2]]?kn(BY[x[0]+':'+x[2]],x[1])&&(i||x[2]!==p-1):knows(x[0],x[1])).map(([s,a,pp,score,t])=>({s,a,p:pp,t,r:score+luck()}));
+  const T=AT[p][0].s, me=s.u||T, all=s.w.map(([a,j,t,u=T],n)=>({a,u,un:u===me?'':NAME(u),t,on:i?'on this page':'on page '+p,ahead:j<0?segs.some((x,m)=>x.a===a&&(x.u||T)===u&&hidden.has(m)):hidden.has(j),r:(s.x?.[n]??.1-n*.03)+luck(),next:j===i+1})), here=all.filter(x=>kn(BY[x.u+':'+p],x.a)), clash=t=>t.startsWith(s.t)||s.t.startsWith(t);
   // when little is known: any other known phrase of this page, and only if nothing else is left one not learnt yet
-  const near=shuffle(segs.map((y,m)=>({a:y.a,u:y.u||T,un:(y.u||T)===me?'':NAME(y.u||T),t:y.t,on:i?'on this page':'on page '+p,ahead:hidden.has(m)})).filter((x,m)=>m!==i&&sure(AT[p][m])&&!clash(x.t))), rest=all.filter(x=>!here.includes(x));
-  const ahead=here.filter(x=>x.ahead), seen=here.filter(x=>!x.ahead);
-  const line=Math.random()<.5?[away[0],ahead[0],...away.slice(1),...ahead,...seen]:[...away.slice(0,2),...ahead,...seen];
-  const traps=[]; for(const x of [...line,...near,...rest])if(x&&traps.length<2&&![s,...traps].some(t=>bare(t.t)===bare(x.t)))traps.push(x);
+  const near=shuffle(segs.map((y,m)=>({a:y.a,u:y.u||T,un:(y.u||T)===me?'':NAME(y.u||T),t:y.t,on:i?'on this page':'on page '+p,ahead:hidden.has(m)})).filter((x,m)=>m!==i&&sure(AT[p][m])&&!clash(x.t))), rest=all.filter(x=>!here.includes(x)).sort(byR);
+  // the most alike first. A phrase still to come on this page is a likely slip, so it counts for a little more, above all when nothing else is much alike; one already in view is easy to rule out, so for less
+  const more=Math.max(0,...away.map(x=>x.r))<.35?.1:.03; for(const x of here)x.r+=x.ahead?more*(x.next?2:1):-.3;
+  const traps=[]; for(const x of [...[...away,...here].sort(byR),...near,...rest])if(traps.length<2&&![s,...traps].some(t=>bare(t.t)===bare(x.t)))traps.push(x);
   return {order:shuffle([s,...traps]),out:new Set()};
 }
 const prepare=()=>{plans=st.kind==='place'?[]:st.q.map((_,k)=>plan(k))};
@@ -610,7 +616,7 @@ function drawPage(){
     const d=row(DATA[page].short?.includes(n)?'short':'');
     for(const w of L){
       if(!quiz&&w.s!==undefined&&w.s!==prev){ if(SEGS[prev].c)d.append(el('span','cut '+SEGS[prev].c)); prev=w.s; }
-      const e=el('span','',w.g); if(w.f)e.style.fontFamily='p'+w.f; // a word whose drawing is damaged in this page's font is shown from another page's
+      const e=el('span','',w.g); if(w.f)e.style.fontFamily='p'+w.f; if(w.z){e.style.fontSize=w.z+'em';e.style.paddingInlineEnd='.25em'} // a word whose drawing is damaged in this page's font is shown from another page's
       if(w.s!==undefined){ e.dataset.a=(SEGS[w.s].u||T)+':'+SEGS[w.s].a; e.dataset.s=w.s; if(hidden.has(w.s))e.classList.add('hid'); if(w.s===now)e.classList.add('now'); if(over&&st.missed.includes(page+'.'+w.s))e.classList.add('bad'); if(off(SEGS[w.s].u,SEGS[w.s].a))e.classList.add('dim'); }
       else if(w.m){ e.dataset.m=(w.u||T)+':'+w.m; if(off(w.u,w.m))e.classList.add('dim'); if(quiz)medal(e,w.m,w.u||T,hidden); }
       d.append(e);
@@ -1384,20 +1390,25 @@ const face=(name,url)=>[...document.fonts].some(f=>f.family===name)?Promise.reso
 // one surah's part of a page it shares with others; carries on if that is the round left unfinished
 const partOf=(s,p)=>{const u=UN[p].filter(x=>PG[x].s===s&&has(x)), l=u.flatMap(got), all=mineOf(s).length===u.length, r=Object.assign(fresh('range',gather(u),all?undefined:[l[0],l.at(-1)]),{g:s},all&&{nm:[s]}), d=rangeLeft();return d&&JSON.stringify(d.q)===JSON.stringify(r.q)?d:r};
 const open=p=>run(midway(p)||fresh('page',wholePage(p)));
+let tries=0; // counts rounds started: one the reader has left must not take over when its pages arrive late
 async function run(round,on=false){
   if(round.game){ round.n??=Date.now(); if(on)round.plan=1; else round.from??=round.retry?'Practice':(w=>w.m==='any'?'Anywhere':w.m==='j'?`Juz' ${w.k}`:NAME(w.k))(scopeOf(round.kind).w); }
-  planOn=on;
+  planOn=on; const me=++tries, stale=()=>me!==tries||screen!=='prep', out=()=>{ document.querySelectorAll('#prep>.link').forEach(e=>e.remove()); $('prep').append(btn('Back to home',()=>{tries++;home()},'link')); };
+  document.querySelectorAll('#prep>.link').forEach(e=>e.remove());
   const need=[...new Set(round.q.flatMap(([p,i])=>i||round.kind==='place'?[p]:[p-1,p]))], t0=Date.now(), jobs=[face('hafs','fonts/hafs.woff2'),document.fonts.load('20px bas','ﭑ')]; let n=0;
   $('pbar').style.width='0'; $('ptitle').textContent=`Preparing ${round.game?GAMES[round.kind].name:called(round,true)}`; const sl=[...new Set(round.q.map(x=>who(x).s))], sn=sl.length===1?NAME(sl[0]):'these surahs', others=mySurahs().filter(x=>!sl.includes(x)).length;
   $('ptext').textContent=others?`Finding similar phrases in ${sn} and the other ${others===1?'surah':'surahs'} you know.`:`Finding similar phrases in ${sn}.`; if(round.kind==='place')$('ptext').textContent='Cutting the page into pieces.'; show('prep');
   for(const p of need)jobs.push(face('p'+p,`fonts/${p}.woff2`),DATA[p]?Promise.resolve():fetch(`pages/${p}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{DATA[p]=d;return Promise.all((d.also||[]).map(f=>face('p'+f,`fonts/${f}.woff2`)))}));
+  const slow=setTimeout(()=>{ if(stale())return; $('ptext').textContent='Your connection looks slow. Still trying.'; out(); },8000);
   try{
-    await Promise.all(jobs.map(x=>x.then(()=>{$('pbar').style.width=++n/jobs.length*100+'%'})));
+    await Promise.all(jobs.map(x=>x.then(()=>{n++;if(!stale())$('pbar').style.width=n/jobs.length*100+'%'})));
+    if(stale())return;
     st=makePuzzle(round); justPut=null; shown=hint=bare1=carry=late=-1; step=0; if(st.game)ptab=st.kind; else ptab='fill'; prepare();
     await new Promise(r=>setTimeout(r,Math.max(0,900-(Date.now()-t0))));
-    if(screen!=='prep')return;
+    if(stale())return;
     show('quiz'); go('quiz');
-  }catch{ $('ptitle').textContent='That did not load'; $('ptext').textContent='Check your connection and try again.'; const b=btn('Back to home',()=>{b.remove();home()},'link'); $('prep').append(b); }
+  }catch{ if(stale())return; $('ptitle').textContent='That did not load'; $('ptext').textContent='Check your connection and try again.'; out(); }
+  finally{ clearTimeout(slow); }
 }
 
 /* What would you like to revise? First the surah, from the ones the reader listed, then pages or ayahs of it. */
